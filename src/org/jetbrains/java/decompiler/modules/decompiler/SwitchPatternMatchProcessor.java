@@ -121,8 +121,10 @@ public final class SwitchPatternMatchProcessor {
 
     int defaultCase = -1;
 
-    for (int i = 0; i < stat.getCases().size(); i++) {
-      SwitchCase switchCase = stat.getCases().get(i);
+    List<SwitchCase> cases = stat.getCases();
+
+    for (int i = 0; i < cases.size(); i++) {
+      SwitchCase switchCase = cases.get(i);
       if (switchCase.values().contains(null)) {
         defaultCase = i;
       }
@@ -238,7 +240,7 @@ public final class SwitchPatternMatchProcessor {
 
     if (defaultCase != -1) {
       // Default case statements are required to be last
-      stat.getCases().add(stat.getCases().remove(defaultCase));
+      cases.add(cases.remove(defaultCase));
     }
 
     // go through bootstrap arguments to ensure types are correct & add enum/integer/string constants
@@ -359,7 +361,8 @@ public final class SwitchPatternMatchProcessor {
         if (var.equals(assigned) && !var.isVarReferenced(root,
             Stream.concat(
                 Stream.of(assigned),
-                stat.getCaseValues().stream()
+                stat.getCases().stream()
+                    .map(SwitchCase::values)
                     .flatMap(List::stream)
                     .filter(exp -> exp instanceof FunctionExprent func && func.getFuncType() == FunctionType.INSTANCEOF && func.getLstOperands().get(0) instanceof VarExprent checked && checked.equals(var))
                     .map(exp -> (VarExprent) ((FunctionExprent) exp).getLstOperands().get(0)))
@@ -373,7 +376,8 @@ public final class SwitchPatternMatchProcessor {
     if (oldSelector != realSelector) {
       Exprent finalSelector = realSelector;
       // Replace the original selector with the new selector in instanceof check in case values
-      stat.getCaseValues().stream()
+      stat.getCases().stream()
+          .map(SwitchCase::values)
           .flatMap(List::stream)
           .filter(Objects::nonNull)
           .filter(exp -> exp instanceof FunctionExprent func && func.getFuncType() == FunctionType.INSTANCEOF && func.getLstOperands().get(0).equals(oldSelector))

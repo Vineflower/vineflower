@@ -49,7 +49,6 @@ public final class SwitchHelper {
     Exprent value = switchHeadExprent.getValue();
     ArrayExprent array = getEnumArrayExprent(value, root);
     if (array != null) {
-      List<List<Exprent>> caseValues = switchStatement.getCaseValues();
       Map<Exprent, Exprent> mapping = new HashMap<>(switchStatement.getCases().size());
       if (array.getArray() instanceof FieldExprent arrayField) {
         ClassesProcessor.ClassNode classNode = DecompilerContext.getClassProcessor().getMapRootClasses().get(arrayField.getClassname());
@@ -554,8 +553,8 @@ public final class SwitchHelper {
   private static HashMap<Integer, List<Exprent>> getStringSwitchCaseMap(StringSwitch switchInfo) {
     HashMap<Integer, List<Exprent>> caseMap = new HashMap<>();
 
-    for (int i = 0; i < switchInfo.first().getCaseStatements().size(); ++i) {
-      Statement currStat = switchInfo.first().getCaseStatements().get(i);
+    for (SwitchCase switchCase : switchInfo.first().getCases()) {
+      Statement currStat = switchCase.statement();
       while (currStat instanceof IfStatement ifStat) {
         Exprent condition = ifStat.getHeadexprent().getCondition();
 
@@ -583,7 +582,7 @@ public final class SwitchHelper {
               caseMap.computeIfAbsent(right.getIntValue(), ArrayList::new).add(realVal);
             }
           } else if (ifEqFirstExpr instanceof ExitExprent) {
-            List<Exprent> currCaseVal = switchInfo.first().getCaseValues().get(i);
+            List<Exprent> currCaseVal = switchCase.values();
             for (Exprent val : currCaseVal) {
               int hashCode = ((ConstExprent) val).getIntValue();
               caseMap.computeIfAbsent(hashCode, ArrayList::new).add(realVal);
@@ -614,11 +613,12 @@ public final class SwitchHelper {
     HashMap<Integer, List<Exprent>> caseMap) {
     List<List<Exprent>> realCaseValues = new ArrayList<>();
 
-    for (int i = 0; i < switchInfo.target().getCaseValues().size(); i++) {
+    List<SwitchCase> cases = switchInfo.target().getCases();
+    for (SwitchCase switchCase : cases) {
       ArrayList<Exprent> realCaseVal = new ArrayList<>();
 
-      List<Exprent> targetCaseVal = switchInfo.target().getCaseValues().get(i);
-      List<StatEdge> targetCaseEdges = switchInfo.target().getCaseEdges().get(i);
+      List<Exprent> targetCaseVal = switchCase.values();
+      List<StatEdge> targetCaseEdges = switchCase.edges();
 
       for (int j = 0; j < targetCaseVal.size(); j++) {
         Exprent targetVal = targetCaseVal.get(j);
@@ -663,9 +663,9 @@ public final class SwitchHelper {
     Exprent inner = head.getValue();
 
     Map<ConstExprent, String> mapping = new HashMap<>();
-    List<List<Exprent>> values = switchSt.getCaseValues();
-    for (List<Exprent> list : values) {
-      for (Exprent v : list) {
+    List<SwitchCase> cases = switchSt.getCases();
+    for (SwitchCase switchCase : cases) {
+      for (Exprent v : switchCase.values()) {
         if (v == null) {
           continue; // Default case - fine
         }
@@ -702,7 +702,8 @@ public final class SwitchHelper {
         }
 
         for (ConstExprent e : new HashSet<>(mapping.keySet())) {
-          for (List<Exprent> lst : values) {
+          for (SwitchCase switchCase : cases) {
+            List<Exprent> lst = switchCase.values();
             for (int i = 0; i < lst.size(); i++) {
               Exprent ex = lst.get(i);
 
@@ -720,11 +721,12 @@ public final class SwitchHelper {
         // Only do this for switch expression (phantom) switches. Otherwise we might accidentally obliterate
         // definite assignment for a variable.
         if (switchSt.isPhantom()) {
-          for (int i = 0; i < values.size(); i++) {
-            List<Exprent> list = values.get(i);
+          for (int i = 0; i < cases.size(); i++) {
+            SwitchCase switchCase = cases.get(i);
+            List<Exprent> list = switchCase.values();
 
             if (list.size() == 1 && list.get(0) == null) { // default by itself
-              Statement st = switchSt.getCaseStatements().get(i);
+              Statement st = switchCase.statement();
               if (IfPatternMatchProcessor.isStatementMatchThrow(st)) {
                 // Replace it with an empty block and remove it
                 st.replaceWithEmpty();

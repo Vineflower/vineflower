@@ -6,6 +6,7 @@ import org.jetbrains.java.decompiler.modules.decompiler.StatEdge;
 import org.jetbrains.java.decompiler.modules.decompiler.stats.BasicBlockStatement;
 import org.jetbrains.java.decompiler.modules.decompiler.stats.Statement;
 import org.jetbrains.java.decompiler.modules.decompiler.stats.SwitchStatement;
+import org.jetbrains.java.decompiler.modules.decompiler.stats.SwitchStatement.SwitchCase;
 import org.jetbrains.java.decompiler.struct.StructClass;
 import org.jetbrains.java.decompiler.struct.StructField;
 import org.jetbrains.java.decompiler.struct.gen.VarType;
@@ -42,11 +43,12 @@ public class SwitchExprent extends Exprent {
     boolean isExhaustive = isExhaustive();
 
     buf.append(this.backing.getHeadexprent().toJava(indent)).append(" {").appendLineSeparator();
-    for (int i = 0; i < this.backing.getCaseStatements().size(); i++) {
-      Statement stat = this.backing.getCaseStatements().get(i);
-      List<StatEdge> edges = this.backing.getCaseEdges().get(i);
-      List<Exprent> values = this.backing.getCaseValues().get(i);
-      Exprent guard = this.backing.getCaseGuards().size() > i ? this.backing.getCaseGuards().get(i) : null;
+
+    for (SwitchCase switchCase : this.backing.getCases()) {
+      Statement stat = switchCase.statement();
+      List<StatEdge> edges = switchCase.edges();
+      List<Exprent> values = switchCase.values();
+      Exprent guard = switchCase.guard();
 
       boolean hasDefault = false;
       // As switch expressions can be compiled to a tableswitch, any gaps will contain a jump to the default element.
@@ -116,7 +118,7 @@ public class SwitchExprent extends Exprent {
       if (hasDefault) {
         if (!hasEdge) {
           // Don't write 'default -> {}'
-          if (stat instanceof BasicBlockStatement && isEmptyDefault(((BasicBlockStatement)stat), backing)) {
+          if (stat instanceof BasicBlockStatement && isEmptyDefault(((BasicBlockStatement) stat), backing)) {
             continue;
           }
 
@@ -147,7 +149,7 @@ public class SwitchExprent extends Exprent {
           Exprent content = ((YieldExprent) exprent).getContent();
 
           if (content instanceof ConstExprent && !Objects.equals(content.getExprType(), VarType.VARTYPE_NULL)) {
-            ((ConstExprent)content).setConstType(this.type);
+            ((ConstExprent) content).setConstType(this.type);
           }
 
           buf.append(content.toJava(indent + 1).append(";"));
@@ -193,8 +195,8 @@ public class SwitchExprent extends Exprent {
     // see TestInlineSwitchExpression1
     // TODO: extend to exhaustive switch statements - consider MatchException
     Set<FieldExprent> enumValuesSeen = new HashSet<>();
-    for (List<Exprent> caseValue : backing.getCaseValues()) {
-      for (Exprent exprent : caseValue) {
+    for (SwitchCase switchCase : backing.getCases()) {
+      for (Exprent exprent : switchCase.values()) {
         // only enums
         if (exprent instanceof FieldExprent && ((FieldExprent) exprent).isStatic()) {
           enumValuesSeen.add((FieldExprent) exprent);

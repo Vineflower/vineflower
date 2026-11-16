@@ -14,6 +14,7 @@ import org.jetbrains.java.decompiler.modules.decompiler.flow.DirectGraph;
 import org.jetbrains.java.decompiler.modules.decompiler.flow.FlattenStatementsHelper;
 import org.jetbrains.java.decompiler.modules.decompiler.sforms.SSAUConstructorSparseEx;
 import org.jetbrains.java.decompiler.modules.decompiler.stats.*;
+import org.jetbrains.java.decompiler.modules.decompiler.stats.SwitchStatement.SwitchCase;
 import org.jetbrains.java.decompiler.modules.decompiler.vars.VarTypeProcessor.FinalType;
 import org.jetbrains.java.decompiler.struct.StructClass;
 import org.jetbrains.java.decompiler.struct.StructMethod;
@@ -1654,21 +1655,20 @@ public class VarDefinitionHelper {
         // Variables defined in case values and case guards are only in context in their respective statements
         Exprent headExp = switchStat.getHeadexprent();
         iterateClashingExprent(stat, mt, varDefinitions, headExp, liveVarDefs, curVarDefs, nameMap, seenMethods, new HashSet<>(), new HashSet<>());
-        for (int i = 0; i < switchStat.getCaseStatements().size(); i++) {
-          Statement st = switchStat.getCaseStatements().get(i);
+        List<SwitchCase> cases = switchStat.getCases();
+        for (SwitchCase switchCase : cases) {
+          Statement st = switchCase.statement();
           Set<VarInMethod> stVars = new HashSet<>();
           // Process var definitions in case values
-          for (Exprent exp : switchStat.getCaseValues().get(i)) {
+          for (Exprent exp : switchCase.values()) {
             if (exp != null) {
               iterateClashingExprent(st, mt, varDefinitions, exp, liveVarDefs, stVars, nameMap, seenMethods, new HashSet<>(), new HashSet<>());
             }
           }
           // Process var definitions in case guard
-          if (switchStat.getCaseGuards().size() > i) {
-            Exprent exp = switchStat.getCaseGuards().get(i);
-            if (exp != null) {
-              iterateClashingExprent(st, mt, varDefinitions, exp, liveVarDefs, stVars, nameMap, seenMethods, new HashSet<>(), new HashSet<>());
-            }
+          Exprent exp = switchCase.guard();
+          if (exp != null) {
+            iterateClashingExprent(st, mt, varDefinitions, exp, liveVarDefs, stVars, nameMap, seenMethods, new HashSet<>(), new HashSet<>());
           }
           liveVarDefs.removeAll(stVars);
           statementVars.put(st, stVars);
