@@ -315,11 +315,11 @@ public final class LabelHelper {
       case SWITCH:
         SwitchStatement swst = (SwitchStatement)stat;
         boolean isPatternSwitch = swst.isPattern();
-        int last = swst.getCaseStatements().size() - 1;
+        int last = swst.getCases().size() - 1;
 
         for (int i = 0; i < last; i++) {
-          Statement stt = swst.getCaseStatements().get(i);
-          Statement stnext = swst.getCaseStatements().get(i + 1);
+          Statement stt = swst.getCases().get(i).statement();
+          Statement stnext = swst.getCases().get(i + 1).statement();
 
           if (stnext.getExprents() != null && stnext.getExprents().isEmpty() && stnext.hasAnySuccessor() && !isPatternSwitch) {
             stnext = stnext.getAllSuccessorEdges().get(0).getDestination();
@@ -328,7 +328,7 @@ public final class LabelHelper {
         }
 
         if (last >= 0) { // empty switch possible
-          Statement stlast = swst.getCaseStatements().get(last);
+          Statement stlast = swst.getCases().get(last).statement();
           if (stlast.getExprents() != null && stlast.getExprents().isEmpty() && stlast.hasAnySuccessor()) {
             StatEdge edge = stlast.getAllSuccessorEdges().get(0);
             mapEdges.put(edge.getDestination(), new ArrayList<>(Collections.singletonList(edge)));

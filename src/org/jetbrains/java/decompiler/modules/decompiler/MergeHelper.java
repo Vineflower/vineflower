@@ -312,11 +312,11 @@ public class MergeHelper {
           case SWITCH:
             SwitchStatement swst = (SwitchStatement)parent;
 
-            for (int i = 0; i < swst.getCaseStatements().size() - 1; i++) {
-              Statement caseStatement = swst.getCaseStatements().get(i);
+            for (int i = 0; i < swst.getCases().size() - 1; i++) {
+              Statement caseStatement = swst.getCases().get(i).statement();
 
               if (caseStatement == stat) {
-                Statement nextCase = swst.getCaseStatements().get(i + 1);
+                Statement nextCase = swst.getCases().get(i + 1).statement();
 
                 if (nextCase.getExprents() != null && nextCase.getExprents().isEmpty()) {
                   nextCase = nextCase.getAllSuccessorEdges().get(0).getDestination();

@@ -667,7 +667,7 @@ public class SwitchStatement extends Statement {
    * @param stat the case statement to be linked to
    */
   public void addCase(List<Exprent> values, Statement stat) {
-    int caseCount = this.getCaseStatements().size();
+    int caseCount = this.getCases().size();
     this.addCaseInternal(this.getDefaultEdge() != null ? caseCount - 1 : caseCount, values, stat);
   }
 

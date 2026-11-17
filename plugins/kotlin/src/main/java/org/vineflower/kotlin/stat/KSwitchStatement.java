@@ -83,10 +83,10 @@ public class KSwitchStatement extends SwitchStatement {
 
     VarType switchType = getHeadexprent().getExprType();
 
-    for (int i = 0; i < getCaseStatements().size(); i++) {
-      Statement stat = getCaseStatements().get(i);
-      List<StatEdge> edges = getCaseEdges().get(i);
-      List<Exprent> values = getCaseValues().get(i);
+    for (SwitchCase switchCase : getCases()) {
+      Statement stat = switchCase.statement();
+      List<StatEdge> edges = switchCase.edges();
+      List<Exprent> values = switchCase.values();
 //      Exprent guard = getCaseGuards().size() > i ? getCaseGuards().get(i) : null;
 
       boolean anyNonDefault = false;

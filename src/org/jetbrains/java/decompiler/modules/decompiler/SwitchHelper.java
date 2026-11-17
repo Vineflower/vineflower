@@ -955,7 +955,7 @@ public final class SwitchHelper {
       if (!(firstHeadVal instanceof InvocationExprent firstHeadValInvoc)
         || !firstHeadValInvoc.getName().equals("hashCode")
         || !firstHeadValInvoc.getClassname().equals("java/lang/String")
-        || !(sw.first().getCaseStatements().get(0) instanceof IfStatement)) {
+        || !(sw.first().getCases().get(0).statement() instanceof IfStatement)) {
         return false;
       }
       Exprent firstHeadExpr = firstHeadValInvoc.getInstance();
@@ -995,9 +995,9 @@ public final class SwitchHelper {
       SyntheticDupVarResult possibleDupVar = findSyntheticDupVar(sw);
 
       // Validate all the case statements in the switch to make sure it matches the type.
-      for (int i = 0; i < sw.first().getCaseStatements().size(); i++) {
-        Statement currStat = sw.first().getCaseStatements().get(i);
-        List<StatEdge> currEdge = sw.first().getCaseEdges().get(i);
+      for (SwitchCase switchCase : sw.first().getCases()) {
+        Statement currStat = switchCase.statement();
+        List<StatEdge> currEdge = switchCase.edges();
 
         // Skip default case because we only determine a string-switch is valid based on all the cases with values.
         if (currEdge.contains(sw.first().getDefaultEdge())) {
