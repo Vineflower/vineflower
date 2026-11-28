@@ -1,5 +1,6 @@
 package org.jetbrains.java.decompiler.modules.decompiler;
 
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.java.decompiler.code.CodeConstants;
 import org.jetbrains.java.decompiler.main.DecompilerContext;
 import org.jetbrains.java.decompiler.main.collectors.CounterContainer;
@@ -73,51 +74,9 @@ public final class SwitchPatternMatchProcessor {
     Exprent realSelector = origParams.get(0);
     boolean guarded = true;
     boolean isEnumSwitch = value.getName().equals("enumSwitch");
-    boolean nullCase = false;
-    List<Pair<Statement, Exprent>> references = new ArrayList<>();
-    if (origParams.get(1) instanceof VarExprent) {
-      VarExprent var = (VarExprent) origParams.get(1);
-      SwitchHelper.findExprents(root, Exprent.class, var::isVarReferenced, false, (st, expr) -> references.add(Pair.of(st, expr)));
-      // If we have one reference...
-      if (references.size() == 1) {
-        // ...and its just assignment...
-        Pair<Statement, Exprent> ref = references.get(0);
-        if (ref.b instanceof AssignmentExprent) {
-          // ...remove the variable
-          ref.a.getExprents().remove(ref.b);
-          guarded = false;
-        }
-      }
-    }
 
-    Map<List<Exprent>, Exprent> guards = new HashMap<>(0);
-    if (guarded) {
-      guards = new HashMap<>(references.size());
-      // remove the initial assignment to 0
-      boolean canEliminate = true;
-      Pair<Statement, Exprent> initialUse = references.get(0);
-      if (initialUse.b instanceof AssignmentExprent && ((AssignmentExprent) initialUse.b).getRight() instanceof ConstExprent) {
-        ConstExprent constExprent = (ConstExprent) ((AssignmentExprent) initialUse.b).getRight();
-        if (constExprent.getConstType().typeFamily == TypeFamily.INTEGER && constExprent.getIntValue() == 0) {
-          references.remove(0);
-        } else {
-          return false;
-        }
-      } else {
-        return false;
-      }
-      // check every assignment of `idx`
-      for (Pair<Statement, Exprent> reference : references) {
-        canEliminate &= eliminateGuardRef(stat, guards, reference, true);
-      }
-      if (!canEliminate) {
-        return false;
-      }
-      initialUse.a.getExprents().remove(initialUse.b);
-      for (Pair<Statement, Exprent> reference : references) {
-        eliminateGuardRef(stat, guards, reference, false);
-      }
-    }
+    Map<SwitchCase, Exprent> guards = handleGuards(stat, root, origParams, guarded);
+    if (guards == null) return false; // invalid usage detected
 
     int defaultCase = -1;
 
@@ -138,17 +97,16 @@ public final class SwitchPatternMatchProcessor {
         continue;
       }
 
-      if (guards.containsKey(allCases)) {
+      if (guards.containsKey(switchCase)) {
         // add the guard to the same index as this case, padding the list with nulls as necessary
 
-        switchCase.setGuard(guards.get(allCases));
+        switchCase.setGuard(guards.get(switchCase));
       }
-      if (caseExpr instanceof ConstExprent) {
-        int caseValue = ((ConstExprent) caseExpr).getIntValue();
+      if (caseExpr instanceof ConstExprent constExpr) {
+        int caseValue = constExpr.getIntValue();
 
         // -1 always means null
         if (caseValue == -1) {
-          nullCase = true;
           allCases.remove(caseExpr);
           ConstExprent nullConst = new ConstExprent(VarType.VARTYPE_NULL, null, null);
           // null can be shared with a pattern or default; put it at the end, but before default, to make sure it doesn't get
@@ -191,48 +149,41 @@ public final class SwitchPatternMatchProcessor {
 
         // make instanceof from assignment
         BasicBlockStatement caseStatBlock = caseStat.getBasichead();
-        if (caseStatBlock.getExprents().size() >= 1) {
-          Exprent expr = caseStatBlock.getExprents().get(0);
-          if (expr instanceof AssignmentExprent) {
-            AssignmentExprent assign = (AssignmentExprent) expr;
+        if (!caseStatBlock.getExprents().isEmpty() &&
+          caseStatBlock.getExprents().get(0) instanceof AssignmentExprent assign &&
+          assign.getLeft() instanceof VarExprent var &&
+          isPatternMatchingCastAssignment(head, assign)) {
 
-            if (assign.getLeft() instanceof VarExprent) {
-              VarExprent var = (VarExprent) assign.getLeft();
-
-              if (isPatternMatchingCastAssignment(head, assign)) {
-                List<Exprent> operands = new ArrayList<>();
-                if (assign.getRight() instanceof VarExprent check) {
-                  if (caseExpr instanceof ConstExprent constExpr
-                      && value.getBootstrapArguments().get(constExpr.getIntValue() == -1 ? value.getBootstrapArguments().size() - 1 : constExpr.getIntValue()) instanceof PrimitiveConstant primitive
-                      && primitive.type == CodeConstants.CONSTANT_Class) {
-                    operands.add(check); // checking var
-                    operands.add(new ConstExprent(VarType.VARTYPE_CLASS, primitive.value, null));
-                    operands.add(var); // pattern match var
-                    if (allCases.contains(null)) {
-                      stat.setDefaultEdge(null);
-                      int index = allCases.indexOf(null);
-                      allCases.remove(index);
-                      switchCase.edges().remove(index);
-                    }
-                  }
-                } else if (assign.getRight() instanceof FunctionExprent cast) {
-                  operands.add(cast.getLstOperands().get(0)); // checking var
-                  operands.add(cast.getLstOperands().get(1)); // type
-                  operands.add(var); // pattern match var
-                }
-
-                if (!operands.isEmpty()) {
-                  FunctionExprent func = new FunctionExprent(FunctionExprent.FunctionType.INSTANCEOF, operands, null);
-
-                  caseStatBlock.getExprents().remove(0);
-
-                  // TODO: ssau representation
-                  // any shared nulls will be at the end, and patterns & defaults can't be shared,
-                  // so its safe to overwrite whatever's here
-                  allCases.set(0, func);
-                }
+          List<Exprent> operands = new ArrayList<>();
+          if (assign.getRight() instanceof VarExprent check) {
+            if (caseExpr instanceof ConstExprent constExpr
+              && value.getBootstrapArguments().get(constExpr.getIntValue() == -1 ? value.getBootstrapArguments().size() - 1 : constExpr.getIntValue()) instanceof PrimitiveConstant primitive
+              && primitive.type == CodeConstants.CONSTANT_Class) {
+              operands.add(check); // checking var
+              operands.add(new ConstExprent(VarType.VARTYPE_CLASS, primitive.value, null));
+              operands.add(var); // pattern match var
+              if (allCases.contains(null)) {
+                stat.setDefaultEdge(null);
+                int index = allCases.indexOf(null);
+                allCases.remove(index);
+                switchCase.edges().remove(index);
               }
             }
+          } else if (assign.getRight() instanceof FunctionExprent cast) {
+            operands.add(cast.getLstOperands().get(0)); // checking var
+            operands.add(cast.getLstOperands().get(1)); // type
+            operands.add(var); // pattern match var
+          }
+
+          if (!operands.isEmpty()) {
+            FunctionExprent func = new FunctionExprent(FunctionType.INSTANCEOF, operands, null);
+
+            caseStatBlock.getExprents().remove(0);
+
+            // TODO: ssau representation
+            // any shared nulls will be at the end, and patterns & defaults can't be shared,
+            // so its safe to overwrite whatever's here
+            allCases.set(0, func);
           }
         }
       }
@@ -257,9 +208,8 @@ public final class SwitchPatternMatchProcessor {
       }
 
       Exprent newValue = null;
-      if (bsa instanceof PrimitiveConstant) {
+      if (bsa instanceof PrimitiveConstant p) {
         // either an integer, String, or Class
-        PrimitiveConstant p = (PrimitiveConstant) bsa;
         switch (p.type) {
           case CodeConstants.CONSTANT_Integer:
             newValue = new ConstExprent((Integer) p.value, false, null);
@@ -326,7 +276,7 @@ public final class SwitchPatternMatchProcessor {
       replaceWith = parent;
       parent = parent.getParent();
     }
-    if (guarded && parent instanceof DoStatement) {
+    if (!guards.isEmpty() && parent instanceof DoStatement) {
       // remove the enclosing while(true) loop of a guarded switch
       parent.replaceWith(replaceWith);
       // FIXME: this replacement code looks wrong,
@@ -389,6 +339,53 @@ public final class SwitchPatternMatchProcessor {
     return true;
   }
 
+  private static @Nullable Map<SwitchCase, Exprent> handleGuards(SwitchStatement stat, Statement root, List<Exprent> origParams, boolean guarded) {
+    List<Pair<Statement, Exprent>> references = new ArrayList<>();
+    if (origParams.get(1) instanceof VarExprent var) {
+      SwitchHelper.findExprents(root, Exprent.class, var::isVarReferenced, false, (st, expr) -> references.add(Pair.of(st, expr)));
+      // If we have one reference...
+      if (references.size() == 1) {
+        // ...and its just assignment...
+        Pair<Statement, Exprent> ref = references.get(0);
+        if (ref.b instanceof AssignmentExprent) {
+          // ...remove the variable
+          ref.a.getExprents().remove(ref.b);
+          guarded = false;
+        }
+      }
+    }
+
+    if (!guarded) {
+      return Map.of();
+    }
+
+    Map<SwitchCase, Exprent> guards = new HashMap<>(references.size());
+    // remove the initial assignment to 0
+    boolean canEliminate = true;
+    Pair<Statement, Exprent> initialUse = references.get(0);
+    if (initialUse.b instanceof AssignmentExprent assExpr && assExpr.getRight() instanceof ConstExprent constExprent) {
+      if (constExprent.getConstType().typeFamily == TypeFamily.INTEGER && constExprent.getIntValue() == 0) {
+        references.remove(0);
+      } else {
+        return null;
+      }
+    } else {
+      return null;
+    }
+    // check every assignment of `idx`
+    for (Pair<Statement, Exprent> reference : references) {
+      canEliminate &= eliminateGuardRef(stat, guards, reference, true);
+    }
+    if (!canEliminate) {
+      return null;
+    }
+    initialUse.a.getExprents().remove(initialUse.b);
+    for (Pair<Statement, Exprent> reference : references) {
+      eliminateGuardRef(stat, guards, reference, false);
+    }
+    return guards;
+  }
+
   private static int getIndex(int check, List<List<Exprent>> values) {
     for (int i = 0; i < values.size(); i++) {
       List<Exprent> list = values.get(i);
@@ -403,145 +400,158 @@ public final class SwitchPatternMatchProcessor {
     throw new IllegalStateException("Unexpected case in switch pattern matching");
   }
 
-  private static boolean eliminateGuardRef(SwitchStatement stat, Map<List<Exprent>, Exprent> guards, Pair<Statement, Exprent> reference, boolean simulate) {
+  private static @Nullable SwitchCase findContainingCase(
+    SwitchStatement stat,
+    Statement target
+  ) {
+    for (SwitchCase switchCase : stat.getCases()) {
+      if (switchCase.statement().containsStatement(target)) {
+        return switchCase;
+      }
+    }
+    return null;
+  }
+
+  private static boolean eliminateGuardRef(
+    SwitchStatement stat,
+    Map<SwitchCase, Exprent> guards,
+    Pair<Statement, Exprent> reference,
+    boolean simulate) {
     // a guard takes the form of exactly
     // `if (!guardCond) { idx = __thisIdx + 1; break; }`
     // at the start of that branch
     // alternatively, it can be inverted as `if (guardCond) { /* regular case code... */ break; } idx = __thisIdx + 1;`
-    if (reference.b instanceof AssignmentExprent) {
-      Statement assignStat = reference.a;
 
-      // If a record pattern contains an `instanceof` check then a guard is used so
-      // attempt to eliminate it
-      for (int i = 0; i < stat.getCases().size(); i++) {
-        SwitchCase switchCase = stat.getCases().get(i);
-        if (switchCase.statement().containsStatement(assignStat)) {
-          Statement patternStat = switchCase.statement();
-          PatternExprent pattern = identifySwitchRecordPatternMatch(stat, patternStat, simulate);
-          if (pattern != null) {
-            if (!simulate) {
-              guards.put(switchCase.values(), pattern);
-            }
-            return true;
+    if (!(reference.b instanceof AssignmentExprent)) {
+      return false;
+    }
+
+    Statement assignStat = reference.a;
+
+    {
+      SwitchCase switchCase = findContainingCase(stat, assignStat);
+      if (switchCase != null) {
+        Statement patternStat = switchCase.statement();
+        PatternExprent pattern = identifySwitchRecordPatternMatch(stat, patternStat, simulate);
+        if (pattern != null) {
+          if (!simulate) {
+            guards.put(switchCase, pattern);
           }
-          break;
+          return true;
         }
       }
+    }
 
-      // Note: This can probably be checked earlier
-      if (assignStat.getAllPredecessorEdges().size() > 1) {
+    // Note: This can probably be checked earlier
+    if (assignStat.getAllPredecessorEdges().size() > 1) {
+      return false;
+    }
+
+    // check if the assignment follows the guard layout
+    Statement parent = assignStat.getParent();
+    // sometimes the assignment is after the `if` and it's condition is inverted [see TestSwitchPatternMatchingInstanceof1/2/3]
+    boolean invert = true;
+    if (parent instanceof SequenceStatement && parent.getStats().size() == 2 && parent.getStats().get(1) == assignStat) {
+      parent = parent.getStats().get(0);
+      invert = false;
+    }
+    // the assignment should be alone in a basic block, contained in an `if`, contained in a sequence, within the `switch`
+    if (assignStat instanceof BasicBlockStatement
+        && assignStat.getExprents().size() == 1
+        && parent instanceof IfStatement guardIf
+        && guardIf.iftype == IfStatement.IFTYPE_IF
+        && guardIf.getIfstat() != null
+        && guardIf.getParent() instanceof SequenceStatement seqStat
+        && seqStat.getParent() == stat) {
+      StatEdge continueEdge = assignStat.getSuccessorEdges(StatEdge.TYPE_CONTINUE).get(0);
+      if (continueEdge.getDestination() != stat.getParent()) {
         return false;
       }
-      // check if the assignment follows the guard layout
-      Statement parent = assignStat.getParent();
-      // sometimes the assignment is after the `if` and it's condition is inverted [see TestSwitchPatternMatchingInstanceof1/2/3]
-      boolean invert = true;
-      if (parent instanceof SequenceStatement && parent.getStats().size() == 2 && parent.getStats().get(1) == assignStat) {
-        parent = parent.getStats().get(0);
-        invert = false;
-      }
-      // the assignment should be alone in a basic block, contained in an `if`, contained in a sequence, within the `switch`
-      if (assignStat instanceof BasicBlockStatement
-          && assignStat.getExprents().size() == 1
-          && parent instanceof IfStatement
-          && ((IfStatement) parent).iftype == IfStatement.IFTYPE_IF
-          && ((IfStatement) parent).getIfstat() != null
-          && parent.getParent() instanceof SequenceStatement
-          && parent.getParent().getParent() == stat) {
-        StatEdge continueEdge = assignStat.getSuccessorEdges(StatEdge.TYPE_CONTINUE).get(0);
-        Statement next = continueEdge.getDestination();
-        if (next == stat.getParent()) {
-          IfStatement guardIf = (IfStatement) parent;
-          // the condition of the `if` is the guard condition (usually inverted)
-          Exprent guardExprent = guardIf.getHeadexprent().getCondition();
-          // find which case branch we're in (to assign the guard to)
-          List<SwitchCase> cases = stat.getCases();
-          for (int i = 0; i < cases.size(); i++) {
-            SwitchCase switchCase = cases.get(i);
-            if (switchCase.statement().containsStatement(reference.a)) {
-              if (simulate) {
-                // we're not actually removing the guard yet
-                return true;
-              }
-              // the assignment of the pattern variable may be inside the `if`, take it out and add it to the next statement
-              List<Exprent> guardExprs = guardIf.getStats().get(0).getExprents();
-              // the assignment might also just not exist, if the switch head is a supertype of the pattern
-              List<Exprent> carryExprs = guardExprs.size() > 0 ? Collections.singletonList(guardExprs.get(0)) : Collections.emptyList();
-
-              // remove the continue edge
-              continueEdge.remove();
-
-              // eliminate the guard `if`
-              guardIf.getParent().getStats().remove(0);
-
-              Statement nextStat;
-
-
-              if (invert) {
-                // normally the guard condition is inverted, re-invert it here
-                guardExprent = new FunctionExprent(FunctionExprent.FunctionType.BOOL_NOT, guardExprent, guardExprent.bytecode);
-                nextStat = guardIf.getParent().getStats().get(0);
-              } else {
-                nextStat = guardIf.getIfstat();
-                // remove assignment
-                guardIf.getParent().getStats().remove(0);
-                guardIf.getParent().getStats().add(nextStat);
-              }
-
-              guards.put(switchCase.values(), guardExprent);
-              guardIf.getParent().setFirst(nextStat);
-              for (StatEdge edge : nextStat.getAllPredecessorEdges()) {
-                edge.remove();
-              }
-              // add the pattern variable assignment (or case statement for inverted cases) to next statement
-              nextStat.getBasichead().getExprents().addAll(0, carryExprs);
-              return true;
-            }
-          }
-        }
-      } else if (parent == stat) {
-        // an `&& false` guard leaves us with nothing but an assignment and break
-        // get the branch we're in
-        List<SwitchCase> cases = stat.getCases();
-        for (int i = 0; i < cases.size(); i++) {
-          SwitchCase switchCase = cases.get(i);
-          if (switchCase.statement().containsStatement(reference.a)) {
-            if (simulate) {
-              return true;
-            }
-            guards.put(switchCase.values(), new ConstExprent(0, true, null));
-            Statement replaced = reference.a.replaceWithEmpty();
-            replaced.getFirstSuccessor().remove();
-            Set<StatEdge> labelEdges = stat.getParent().getLabelEdges();
-
-            // This block is technically unreachable, but most code doesn't
-            // really handle that. So a break edge, mirroring the others
-            // is added
-            boolean multipleSuccessors = false;
-            Statement target = null;
-            for (StatEdge edge : labelEdges) {
-              if (edge.getType() != StatEdge.TYPE_BREAK) {
-                continue;
-              }
-
-              if (target == null) {
-                target = edge.getDestination();
-              } else if (edge.getDestination() != target) {
-                // inconsistent break targets
-                multipleSuccessors = true;
-                break;
-              }
-            }
-
-            if (target != null && !multipleSuccessors) {
-              // all breaks go to the same place, so we also add a break to there to help other stages
-              replaced.addSuccessor(new StatEdge(StatEdge.TYPE_BREAK, replaced, target, stat.getParent()));
-            } else {
-              // no break targets, or multiple targets to use
-              // TODO: figure out how to handle this
-            }
+      // the condition of the `if` is the guard condition (usually inverted)
+      Exprent guardExprent = guardIf.getHeadexprent().getCondition();
+      // find which case branch we're in (to assign the guard to)
+      List<SwitchCase> cases = stat.getCases();
+      for (SwitchCase switchCase : cases) {
+        if (switchCase.statement().containsStatement(reference.a)) {
+          if (simulate) {
+            // we're not actually removing the guard yet
             return true;
           }
+          // the assignment of the pattern variable may be inside the `if`, take it out and add it to the next statement
+          List<Exprent> guardExprs = guardIf.getStats().get(0).getExprents();
+          // the assignment might also just not exist, if the switch head is a supertype of the pattern
+          List<Exprent> carryExprs = guardExprs.size() > 0 ? Collections.singletonList(guardExprs.get(0)) : Collections.emptyList();
+
+          // remove the continue edge
+          continueEdge.remove();
+
+          // eliminate the guard `if`
+          guardIf.getParent().getStats().remove(0);
+
+          Statement nextStat;
+
+          if (invert) {
+            // normally the guard condition is inverted, re-invert it here
+            guardExprent = new FunctionExprent(FunctionType.BOOL_NOT, guardExprent, guardExprent.bytecode);
+            nextStat = guardIf.getParent().getStats().get(0);
+          } else {
+            nextStat = guardIf.getIfstat();
+            // remove assignment
+            guardIf.getParent().getStats().remove(0);
+            guardIf.getParent().getStats().add(nextStat);
+          }
+
+          guards.put(switchCase, guardExprent);
+          guardIf.getParent().setFirst(nextStat);
+          for (StatEdge edge : nextStat.getAllPredecessorEdges()) {
+            edge.remove();
+          }
+          // add the pattern variable assignment (or case statement for inverted cases) to next statement
+          nextStat.getBasichead().getExprents().addAll(0, carryExprs);
+          return true;
+        }
+      }
+    } else if (parent == stat) {
+      // an `&& false` guard leaves us with nothing but an assignment and break
+      // get the branch we're in
+      List<SwitchCase> cases = stat.getCases();
+      for (SwitchCase switchCase : cases) {
+        if (switchCase.statement().containsStatement(reference.a)) {
+          if (simulate) {
+            return true;
+          }
+          guards.put(switchCase, new ConstExprent(0, true, null));
+          Statement replaced = reference.a.replaceWithEmpty();
+          replaced.getFirstSuccessor().remove();
+          Set<StatEdge> labelEdges = stat.getParent().getLabelEdges();
+
+          // This block is technically unreachable, but most code doesn't
+          // really handle that. So a break edge, mirroring the others
+          // is added
+          boolean multipleSuccessors = false;
+          Statement target = null;
+          for (StatEdge edge : labelEdges) {
+            if (edge.getType() != StatEdge.TYPE_BREAK) {
+              continue;
+            }
+
+            if (target == null) {
+              target = edge.getDestination();
+            } else if (edge.getDestination() != target) {
+              // inconsistent break targets
+              multipleSuccessors = true;
+              break;
+            }
+          }
+
+          if (target != null && !multipleSuccessors) {
+            // all breaks go to the same place, so we also add a break to there to help other stages
+            replaced.addSuccessor(new StatEdge(StatEdge.TYPE_BREAK, replaced, target, stat.getParent()));
+          } else {
+            // no break targets, or multiple targets to use
+            // TODO: figure out how to handle this
+          }
+          return true;
         }
       }
     }
@@ -573,8 +583,7 @@ public final class SwitchPatternMatchProcessor {
   private static boolean isSwitchPatternMatch(SwitchHeadExprent head) {
     Exprent value = head.getValue();
 
-    if (value instanceof InvocationExprent) {
-      InvocationExprent invoc = (InvocationExprent) value;
+    if (value instanceof InvocationExprent invoc) {
 
       // TODO: test for SwitchBootstraps properly
       return invoc.getInvocationType() == InvocationExprent.InvocationType.DYNAMIC

@@ -71,22 +71,6 @@ public class SwitchStatement extends Statement {
     }
 
     @Override
-    public boolean equals(Object obj) {
-      if (obj == this) return true;
-      if (obj == null || obj.getClass() != this.getClass()) return false;
-      var that = (SwitchCase) obj;
-      return Objects.equals(this.statement, that.statement) &&
-        Objects.equals(this.edges, that.edges) &&
-        Objects.equals(this.values, that.values) &&
-        Objects.equals(this.guard, that.guard);
-    }
-
-    @Override
-    public int hashCode() {
-      return Objects.hash(statement, edges, values, guard);
-    }
-
-    @Override
     public String toString() {
       return "SwitchCase[" +
         "statement=" + statement + ", " +
@@ -96,7 +80,7 @@ public class SwitchStatement extends Statement {
     }
 
 
-    }
+  }
 
   // *****************************************************************************
   // private fields
