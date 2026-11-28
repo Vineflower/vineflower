@@ -33,6 +33,7 @@ public class UnpickDefinitions extends UnpickV3Visitor {
   public final Map<String, TargetField> targetFields = new HashMap<>();
   public final Map<String, TargetMethod> targetMethods = new HashMap<>();
   public final Map<String, TargetAnnotation> targetAnnotations = new HashMap<>();
+  public final Map<String, MagicConstantData> magicConstantData = new HashMap<>();
 
   public boolean isEmpty() {
     return defaultGroups.isEmpty() && groups.isEmpty();
@@ -71,6 +72,21 @@ public class UnpickDefinitions extends UnpickV3Visitor {
 
         addScopedGroupDefinition(groupDefinition, scopeData, groupDisplayName);
       }
+    }
+
+    if (groupDefinition.docs() != null) {
+      groupDefinition.docs().lines().forEach(docLine -> {
+        String[] parts = docLine.trim().split(" ");
+        switch (parts[0]) {
+          case "@vf-magic-constant" -> {
+            if (parts.length != 2) {
+              DecompilerContext.getLogger().writeMessage("Invalid @vf-magic-constant syntax. Expected class name", IFernflowerLogger.Severity.WARN);
+            } else {
+              addMagicConstantData(parts[1].replace('.', '/'), groupDefinition);
+            }
+          }
+        }
+      });
     }
   }
 
@@ -201,6 +217,61 @@ public class UnpickDefinitions extends UnpickV3Visitor {
     targetAnnotations.put(targetAnnotation.annotationName().replace('.', '/'), targetAnnotation);
   }
 
+  private void addMagicConstantData(String targetClass, GroupDefinition groupDefinition) {
+    if (!groupDefinition.scopes().isEmpty()) {
+      DecompilerContext.getLogger().writeMessage("Cannot add @MagicConstant for scoped group", IFernflowerLogger.Severity.WARN);
+      return;
+    }
+    if (!DataTypeUtils.isPrimitive(groupDefinition.dataType()) && groupDefinition.dataType() != DataType.STRING) {
+      DecompilerContext.getLogger().writeMessage("Cannot add @MagicConstant for " + DataTypeUtils.getTypeName(groupDefinition.dataType()) + " group", IFernflowerLogger.Severity.WARN);
+      return;
+    }
+    if (groupDefinition.flags() && !DataTypeUtils.isPrimitive(groupDefinition.dataType())) {
+      // error handled elsewhere
+      return;
+    }
+
+    MagicConstantData magicConstantData = this.magicConstantData.get(targetClass);
+
+    for (Expression constant : groupDefinition.constants()) {
+      if (!(constant instanceof FieldExpression fieldExpression)) {
+        DecompilerContext.getLogger().writeMessage("Cannot add expression " + UnpickUtils.expressionToString(constant) + " to @MagicConstant", IFernflowerLogger.Severity.WARN);
+        continue;
+      }
+      if (!fieldExpression.isStatic) {
+        DecompilerContext.getLogger().writeMessage("Cannot add non-static field " + UnpickUtils.expressionToString(constant) + " to @MagicConstant", IFernflowerLogger.Severity.WARN);
+        continue;
+      }
+
+      MagicConstantData dataForConstant;
+
+      if (fieldExpression.fieldName == null) {
+        // wildcard
+        if (groupDefinition.flags()) {
+          dataForConstant = new MagicConstantData.FlagsFromClass(fieldExpression.className.replace('.', '/'));
+        } else {
+          dataForConstant = new MagicConstantData.ValuesFromClass(fieldExpression.className.replace('.', '/'));
+        }
+      } else {
+        if (groupDefinition.dataType() == DataType.STRING) {
+          dataForConstant = new MagicConstantData.StringValues(List.of(fieldExpression));
+        } else if (groupDefinition.flags()) {
+          dataForConstant = new MagicConstantData.Flags(List.of(fieldExpression));
+        } else {
+          dataForConstant = new MagicConstantData.IntValues(List.of(fieldExpression));
+        }
+      }
+
+      if (magicConstantData == null) {
+        magicConstantData = dataForConstant;
+      } else {
+        magicConstantData = magicConstantData.merge(dataForConstant);
+      }
+    }
+
+    this.magicConstantData.put(targetClass, magicConstantData);
+  }
+
   public static class GroupData {
     public final DataType dataType;
     public final boolean isFlags;
@@ -222,5 +293,83 @@ public class UnpickDefinitions extends UnpickV3Visitor {
   }
 
   public record ConstantReplacementData(boolean strict, Expression replacementExpr, boolean isFromVineflower) {
+  }
+
+  public sealed interface MagicConstantData {
+    record IntValues(List<FieldExpression> values) implements MagicConstantData {
+      @Override
+      public IntValues merge(MagicConstantData other) {
+        if (other instanceof IntValues ints) {
+          List<FieldExpression> newValues = new ArrayList<>(values);
+          newValues.addAll(ints.values);
+          return new IntValues(newValues);
+        } else {
+          MagicConstantData.warnWrongType(IntValues.class, other.getClass());
+          return this;
+        }
+      }
+    }
+
+    record StringValues(List<FieldExpression> values) implements MagicConstantData {
+      @Override
+      public StringValues merge(MagicConstantData other) {
+        if (other instanceof StringValues strings) {
+          List<FieldExpression> newValues = new ArrayList<>(values);
+          newValues.addAll(strings.values);
+          return new StringValues(newValues);
+        } else {
+          MagicConstantData.warnWrongType(StringValues.class, other.getClass());
+          return this;
+        }
+      }
+    }
+
+    record Flags(List<FieldExpression> flags) implements MagicConstantData {
+      @Override
+      public Flags merge(MagicConstantData other) {
+        if (other instanceof Flags otherFlags) {
+          List<FieldExpression> newFlags = new ArrayList<>(flags);
+          newFlags.addAll(otherFlags.flags);
+          return new Flags(newFlags);
+        } else {
+          MagicConstantData.warnWrongType(Flags.class, other.getClass());
+          return this;
+        }
+      }
+    }
+
+    record ValuesFromClass(String clazz) implements MagicConstantData {
+      @Override
+      public ValuesFromClass merge(MagicConstantData other) {
+        if (other instanceof ValuesFromClass otherClass) {
+          if (!otherClass.clazz.equals(clazz)) {
+            DecompilerContext.getLogger().writeMessage("Cannot have two classes in @MagicConstant.valuesFromClass: " + clazz + " and " + otherClass.clazz, IFernflowerLogger.Severity.WARN);
+          }
+        } else {
+          MagicConstantData.warnWrongType(ValuesFromClass.class, other.getClass());
+        }
+        return this;
+      }
+    }
+
+    record FlagsFromClass(String clazz) implements MagicConstantData {
+      @Override
+      public FlagsFromClass merge(MagicConstantData other) {
+        if (other instanceof FlagsFromClass otherClass) {
+          if (!otherClass.clazz.equals(clazz)) {
+            DecompilerContext.getLogger().writeMessage("Cannot have two classes in @MagicConstant.flagsFromClass: " + clazz + " and " + otherClass.clazz, IFernflowerLogger.Severity.WARN);
+          }
+        } else {
+          MagicConstantData.warnWrongType(FlagsFromClass.class, other.getClass());
+        }
+        return this;
+      }
+    }
+
+    MagicConstantData merge(MagicConstantData other);
+
+    private static void warnWrongType(Class<? extends MagicConstantData> expectedType, Class<? extends MagicConstantData> actualType) {
+      DecompilerContext.getLogger().writeMessage("Combining @MagicConstant types: " + expectedType.getSimpleName() + " and " + actualType.getSimpleName() + ". Ignoring " + actualType.getSimpleName(), IFernflowerLogger.Severity.WARN);
+    }
   }
 }

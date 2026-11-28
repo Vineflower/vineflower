@@ -13,6 +13,7 @@ import org.jetbrains.java.decompiler.modules.decompiler.exps.ExprUtil;
 import org.jetbrains.java.decompiler.modules.decompiler.exps.Exprent;
 import org.jetbrains.java.decompiler.modules.decompiler.exps.FieldExprent;
 import org.jetbrains.java.decompiler.modules.decompiler.exps.FunctionExprent;
+import org.jetbrains.java.decompiler.modules.decompiler.exps.NewExprent;
 import org.jetbrains.java.decompiler.modules.decompiler.exps.TypeAnnotation;
 import org.jetbrains.java.decompiler.modules.decompiler.stats.Statement;
 import org.jetbrains.java.decompiler.struct.StructClass;
@@ -27,6 +28,7 @@ import org.jetbrains.java.decompiler.struct.attr.StructEnclosingMethodAttribute;
 import org.jetbrains.java.decompiler.struct.attr.StructGeneralAttribute;
 import org.jetbrains.java.decompiler.struct.attr.StructTypeAnnotationAttribute;
 import org.jetbrains.java.decompiler.struct.consts.PrimitiveConstant;
+import org.jetbrains.java.decompiler.struct.gen.FieldDescriptor;
 import org.jetbrains.java.decompiler.struct.gen.VarType;
 import org.jetbrains.java.decompiler.util.InterpreterUtil;
 import org.jetbrains.java.decompiler.util.Key;
@@ -858,6 +860,74 @@ public final class UnpickSubstitutionUtils {
     }
 
     return null;
+  }
+
+  static boolean addMagicConstantData(UnpickDefinitions defs, ClassesProcessor.ClassNode classNode) {
+    for (ClassesProcessor.ClassNode nested : classNode.nested) {
+      if (nested.type != ClassesProcessor.ClassNode.Type.LAMBDA) {
+        addMagicConstantData(defs, nested);
+      }
+    }
+
+    UnpickDefinitions.MagicConstantData magicConstantData = defs.magicConstantData.get(classNode.classStruct.qualifiedName);
+    if (magicConstantData == null) {
+      return false;
+    }
+
+    String parName;
+    Exprent parValue;
+
+    if (magicConstantData instanceof UnpickDefinitions.MagicConstantData.ValuesFromClass valuesFromClass) {
+      parName = "valuesFromClass";
+      parValue = new ConstExprent(VarType.VARTYPE_CLASS, valuesFromClass.clazz(), null);
+    } else if (magicConstantData instanceof UnpickDefinitions.MagicConstantData.FlagsFromClass flagsFromClass) {
+      parName = "flagsFromClass";
+      parValue = new ConstExprent(VarType.VARTYPE_CLASS, flagsFromClass.clazz(), null);
+    } else {
+      NewExprent newExpr;
+      List<FieldExpression> values;
+      FieldDescriptor fieldDesc;
+      if (magicConstantData instanceof UnpickDefinitions.MagicConstantData.IntValues intValues) {
+        parName = "intValues";
+        newExpr = new NewExprent(VarType.VARTYPE_LONG.resizeArrayDim(1), List.of(), null);
+        values = intValues.values();
+        fieldDesc = FieldDescriptor.parseDescriptor("J");
+      } else if (magicConstantData instanceof UnpickDefinitions.MagicConstantData.StringValues stringValues) {
+        parName = "stringValues";
+        newExpr = new NewExprent(VarType.VARTYPE_STRING.resizeArrayDim(1), List.of(), null);
+        values = stringValues.values();
+        fieldDesc = FieldDescriptor.parseDescriptor("Ljava/lang/String;");
+      } else if (magicConstantData instanceof UnpickDefinitions.MagicConstantData.Flags flags) {
+        parName = "flags";
+        newExpr = new NewExprent(VarType.VARTYPE_LONG.resizeArrayDim(1), List.of(), null);
+        values = flags.flags();
+        fieldDesc = FieldDescriptor.parseDescriptor("J");
+      } else {
+        throw new IllegalStateException("Unknown magic constant data type: " + magicConstantData.getClass().getName());
+      }
+
+      List<Exprent> exprents = new ArrayList<>(values.size());
+      for (FieldExpression value : values) {
+        ExpressionToExprent converter = new ExpressionToExprent(null, null);
+        value.accept(converter);
+        // force the descriptor type to prevent casting, which is absolutely not allowed in a @MagicConstant value
+        ((FieldExprent) converter.result).setDescriptor(fieldDesc);
+        exprents.add(converter.result);
+      }
+
+      newExpr.setDirectArrayInit(true);
+      newExpr.setLstArrayElements(exprents);
+      parValue = newExpr;
+    }
+
+    classNode.getWrapper().getAdditionalAnnotations().add(
+      new AnnotationExprent(
+        "org/intellij/lang/annotations/MagicConstant",
+        new ArrayList<>(List.of(parName)),
+        new ArrayList<>(List.of(parValue))
+      )
+    );
+    return true;
   }
 
   private sealed interface SubstitutionResult {

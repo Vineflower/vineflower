@@ -26,6 +26,10 @@ public class UnpickPass implements ClassPass {
 
   @Override
   public boolean run(ClassesProcessor.ClassNode classNode) {
+    if (classNode.type != ClassesProcessor.ClassNode.Type.ROOT) {
+      return false;
+    }
+
     UnpickDefinitions defs = loadDefinitions();
     if (defs.isEmpty()) {
       return false;
@@ -40,6 +44,7 @@ public class UnpickPass implements ClassPass {
     boolean res = UnpickSubstitutionUtils.substituteConstants(defs, classNode, groupTracker);
     res |= UnpickSubstitutionUtils.substituteConstantFieldInitializers(defs, classNode);
     res |= UnpickSubstitutionUtils.substituteAnnotations(defs, classNode);
+    res |= UnpickSubstitutionUtils.addMagicConstantData(defs, classNode);
     return res;
   }
 

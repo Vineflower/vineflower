@@ -68,6 +68,7 @@ public class UnpickTest extends SingleClassesTestBase {
     registerWithDefinitions(JAVA_8, "TestLambdaGroupedFunctionalInterfaceReturn", "Constants");
     registerWithDefinitions(JAVA_8, "TestLambdaInsideToOutsideCapture", "Constants");
     registerWithDefinitions(JAVA_8, "TestLambdaOutsideToInsideCapture", "Constants");
+    registerWithDefinitions(JAVA_8, "TestMagicConstant", "Constants");
     registerWithDefinitions(JAVA_8, "TestMinusOneFlags", "Constants");
     registerWithDefinitions(JAVA_8, "TestNegatedByteFlagsParameter", "Constants");
     registerWithDefinitions(JAVA_8, "TestNegatedByteFlagsReturn", "Constants");

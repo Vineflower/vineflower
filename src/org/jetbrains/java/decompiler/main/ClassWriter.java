@@ -725,7 +725,10 @@ public class ClassWriter implements StatementWriter {
       appendJavadoc(buffer, javadocProvider.getClassJavadocStyle(cl), javadocProvider.getClassDoc(cl), indent);
     }
 
-    appendAnnotations(buffer, indent, cl, -1);
+    Set<String> annotationFilter = appendAnnotations(buffer, indent, cl, -1);
+    for (AnnotationExprent additionalAnnotation : wrapper.getAdditionalAnnotations()) {
+      appendAnnotation(buffer, indent, additionalAnnotation, annotationFilter);
+    }
 
     buffer.appendIndent(indent);
 
@@ -1871,16 +1874,7 @@ public class ClassWriter implements StatementWriter {
       StructAnnotationAttribute attribute = mb.getAttribute((Key<StructAnnotationAttribute>)key);
       if (attribute != null) {
         for (AnnotationExprent annotation : attribute.getAnnotations()) {
-          annotation.setDidWriteAlready(true);
-          buffer.appendIndent(indent);
-          filter.add(annotation.toJava(-1).convertToStringAndAllowDataDiscard());
-          buffer.append(annotation.toJava(indent));
-          if (indent < 0) {
-            buffer.append(' ');
-          }
-          else {
-            buffer.appendLineSeparator();
-          }
+          appendAnnotation(buffer, indent, annotation, filter);
         }
       }
     }
@@ -1893,6 +1887,19 @@ public class ClassWriter implements StatementWriter {
     appendTopLevelTypeAnnotations(buffer, indent, mb, targetType, -1, filter);
 
     return filter;
+  }
+
+  private static void appendAnnotation(TextBuffer buffer, int indent, AnnotationExprent annotation, Set<String> filter) {
+    annotation.setDidWriteAlready(true);
+    buffer.appendIndent(indent);
+    filter.add(annotation.toJava(-1).convertToStringAndAllowDataDiscard());
+    buffer.append(annotation.toJava(indent));
+    if (indent < 0) {
+      buffer.append(' ');
+    }
+    else {
+      buffer.appendLineSeparator();
+    }
   }
 
   // Returns true if a method with the given name and descriptor matches in the inheritance tree of the superclass.
