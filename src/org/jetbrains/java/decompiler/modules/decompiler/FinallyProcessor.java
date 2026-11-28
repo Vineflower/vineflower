@@ -1065,7 +1065,7 @@ public class FinallyProcessor {
       }
 
       if ((blocktype & 2) > 0) { // last
-        if (finallytype == FinallyType.STORE || finallytype == FinallyType.DROP) { // astore or pop
+        if (finallytype == FinallyType.STORE || finallytype == FinallyType.OTHER) { // astore or leave on stack
           seq.removeLast();
         }
 
