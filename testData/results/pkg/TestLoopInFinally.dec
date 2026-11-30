@@ -1,0 +1,62 @@
+package pkg;
+
+public class TestLoopInFinally {
+   public void testFor(int x) {
+      try {
+         System.out.println();// 7
+      } finally {
+         while (true) {
+            if (x == 20) {// 9
+               ;
+            } else {
+               System.out.println(x > 0 ? "high" : "low");// 10
+            }
+         }
+      }
+
+      long l = 0L;// 13
+   }// 14
+}
+
+class 'pkg/TestLoopInFinally' {
+   method 'testFor (I)V' {
+      0      5
+      1      5
+      2      5
+      3      5
+      4      5
+      5      5
+      21      8
+      22      8
+      23      8
+      24      8
+      25      8
+      26      8
+      27      11
+      28      11
+      29      11
+      2a      11
+      2b      11
+      2c      11
+      2d      11
+      2e      11
+      2f      11
+      33      11
+      34      11
+      35      11
+      36      11
+      37      11
+      3d      16
+      3e      16
+      3f      17
+   }
+}
+
+Lines mapping:
+7 <-> 6
+9 <-> 9
+10 <-> 12
+13 <-> 17
+14 <-> 18
+Not mapped:
+12

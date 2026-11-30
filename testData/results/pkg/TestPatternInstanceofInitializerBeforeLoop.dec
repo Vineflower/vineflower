@@ -1,0 +1,51 @@
+package pkg;
+
+public class TestPatternInstanceofInitializerBeforeLoop {
+   public void test() {
+      Object o = null;// 6
+
+      Long l;
+      for (float f = o instanceof l ? 0.0F : 0.0F; f <= 10.0F; f += 2.0F) {// 8 9 10
+         System.out.println();// 12
+      }
+   }// 14
+}
+
+class 'pkg/TestPatternInstanceofInitializerBeforeLoop' {
+   method 'test ()V' {
+      0      4
+      1      4
+      2      7
+      7      7
+      8      7
+      9      7
+      a      7
+      b      7
+      c      7
+      12      7
+      13      7
+      17      7
+      18      7
+      19      7
+      1a      7
+      1b      7
+      1c      7
+      20      8
+      21      8
+      22      8
+      23      8
+      24      8
+      25      8
+      27      7
+      29      7
+      2d      10
+   }
+}
+
+Lines mapping:
+6 <-> 5
+8 <-> 8
+9 <-> 8
+10 <-> 8
+12 <-> 9
+14 <-> 11

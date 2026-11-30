@@ -1,0 +1,44 @@
+package pkg;
+
+import java.util.Random;
+
+public class TestWhileAfterStringSwitch {
+   public void test(Random param1, Object param2) {
+      // $VF: Couldn't be decompiled
+      // Bytecode:
+      // 00: ldc "hello"
+      // 02: astore 3
+      // 03: bipush -1
+      // 04: istore 4
+      // 06: aload 3
+      // 07: invokevirtual java/lang/String.hashCode ()I
+      // 0a: lookupswitch 53 2 97 26 98 41
+      // 24: aload 3
+      // 25: ldc "a"
+      // 27: invokevirtual java/lang/String.equals (Ljava/lang/Object;)Z
+      // 2a: ifeq 3f
+      // 2d: bipush 0
+      // 2e: istore 4
+      // 30: goto 3f
+      // 33: aload 3
+      // 34: ldc "b"
+      // 36: invokevirtual java/lang/String.equals (Ljava/lang/Object;)Z
+      // 39: ifeq 3f
+      // 3c: bipush 1
+      // 3d: istore 4
+      // 3f: iload 4
+      // 41: lookupswitch 27 2 0 27 1 27
+      // 5c: aload 2
+      // 5d: astore 3
+      // 5e: aload 1
+      // 5f: invokevirtual java/util/Random.nextBoolean ()Z
+      // 62: ifeq 68
+      // 65: goto 5e
+      // 68: bipush 0
+      // 69: lookupswitch 23 1 0 19
+      // 7c: aload 3
+      // 7d: ifnonnull 80
+      // 80: return
+   }
+}
+
