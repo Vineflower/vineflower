@@ -1,0 +1,141 @@
+package pkg;
+
+public class TestCodeAfterSwitchInDefault {
+   public void testIntSwitch() {
+      switch (0) {// 7
+         case 1:
+            synchronized (this) {// 9
+               ;
+            }// 10
+
+            String s = "";// 11
+         default:
+            String s = "";// 13
+            synchronized (this) {// 14
+               ;
+            }
+      }
+   }// 16
+
+   public void testPatternSwitch() {
+      switch (new Object()) {// 20
+         case Double d:// 21
+            int x = 0;// 22
+            switch (15) {// 23
+            }
+         default:
+            try {
+               System.out.println("Bye");// 29
+            } catch (Exception var5) {// 30
+            }
+
+            int x = 0;// 32
+      }
+   }// 33
+}
+
+class 'pkg/TestCodeAfterSwitchInDefault' {
+   method 'testIntSwitch ()V' {
+      0      4
+      1      4
+      2      4
+      3      4
+      4      4
+      5      4
+      6      4
+      7      4
+      8      4
+      9      4
+      a      4
+      b      4
+      c      4
+      d      4
+      e      4
+      f      4
+      10      4
+      11      4
+      12      4
+      13      4
+      14      6
+      17      6
+      19      8
+      22      10
+      23      10
+      24      10
+      25      12
+      26      12
+      27      12
+      28      13
+      2b      13
+      38      17
+   }
+
+   method 'testPatternSwitch ()V' {
+      16      20
+      17      20
+      18      20
+      19      20
+      1a      20
+      1b      20
+      1c      20
+      1d      20
+      1e      20
+      1f      20
+      20      20
+      21      20
+      22      20
+      23      20
+      24      20
+      25      20
+      26      20
+      27      20
+      2c      21
+      2d      21
+      2e      22
+      2f      22
+      30      23
+      31      23
+      32      23
+      33      23
+      34      23
+      35      23
+      36      23
+      37      23
+      38      23
+      39      23
+      3a      23
+      3b      23
+      3c      27
+      3d      27
+      3e      27
+      3f      27
+      40      27
+      41      27
+      42      27
+      43      27
+      47      28
+      48      31
+      49      31
+      4a      33
+   }
+}
+
+Lines mapping:
+7 <-> 5
+9 <-> 7
+10 <-> 9
+11 <-> 11
+13 <-> 13
+14 <-> 14
+16 <-> 18
+20 <-> 21
+21 <-> 22
+22 <-> 23
+23 <-> 24
+29 <-> 28
+30 <-> 29
+32 <-> 32
+33 <-> 34
+Not mapped:
+15
+31

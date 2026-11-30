@@ -1,0 +1,98 @@
+package pkg;
+
+public class TestPatternSwitchNullReordered {
+   public void test() {
+      switch (0) {// 6
+         case 1:
+            switch (new Object()) {// 8
+               case null:
+                  label15: {
+                     int x = 0;// 12
+
+                     while (x < 10) {
+                        x++;
+                     }
+                     break label15;
+                  }
+               case Integer i:// 9
+                  break;
+               default:
+            }
+      }
+   }// 16
+}
+
+class 'pkg/TestPatternSwitchNullReordered' {
+   method 'test ()V' {
+      0      4
+      1      4
+      2      4
+      3      4
+      4      4
+      5      4
+      6      4
+      7      4
+      8      4
+      9      4
+      a      4
+      b      4
+      c      4
+      d      4
+      e      4
+      f      4
+      10      4
+      11      4
+      12      4
+      13      4
+      25      6
+      26      6
+      27      6
+      28      6
+      29      6
+      2a      6
+      2b      6
+      2c      6
+      2d      6
+      2e      6
+      2f      6
+      30      6
+      31      6
+      32      6
+      33      6
+      34      6
+      35      6
+      36      6
+      37      6
+      38      6
+      39      6
+      3a      6
+      3b      6
+      3c      6
+      3d      6
+      3e      6
+      3f      6
+      44      16
+      45      17
+      48      9
+      49      9
+      4a      9
+      4b      11
+      4c      11
+      4d      11
+      4e      11
+      4f      11
+      50      11
+      51      11
+      52      12
+      53      12
+      54      12
+      58      21
+   }
+}
+
+Lines mapping:
+6 <-> 5
+8 <-> 7
+9 <-> 17
+12 <-> 10
+16 <-> 22

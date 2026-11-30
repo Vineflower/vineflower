@@ -1,0 +1,43 @@
+package pkg;
+
+import java.util.Random;
+
+public class TestConstantTernaryInLoopCondition {
+   public void testOrCondition(Random rnd) {
+      while (0L == -2L) {// 8
+      }
+   }// 10
+
+   public void testConstantCondition(Random rnd) {
+      while (0 >= 10879) {// 13
+      }
+   }// 15
+}
+
+class 'pkg/TestConstantTernaryInLoopCondition' {
+   method 'testOrCondition (Ljava/util/Random;)V' {
+      0      6
+      1      6
+      2      6
+      3      6
+      4      6
+      b      8
+   }
+
+   method 'testConstantCondition (Ljava/util/Random;)V' {
+      0      11
+      1      11
+      2      11
+      3      11
+      4      11
+      5      11
+      6      11
+      a      13
+   }
+}
+
+Lines mapping:
+8 <-> 7
+10 <-> 9
+13 <-> 12
+15 <-> 14

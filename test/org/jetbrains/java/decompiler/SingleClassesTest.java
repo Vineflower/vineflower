@@ -291,7 +291,9 @@ public class SingleClassesTest extends SingleClassesTestBase {
 
     register(GROOVY, "TestGroovyClass");
     register(GROOVY, "TestGroovyFinallyBlockVariableUse");
+    // TODO: parsing failure
     register(GROOVY, "TestGroovyFinallyThrow");
+    // TODO: var in finally got split
     register(GROOVY, "TestGroovyFinallyVarDef");
     register(GROOVY, "TestGroovyTrait");
     register(GROOVY, "TestGroovyTryCatch");
@@ -514,6 +516,7 @@ public class SingleClassesTest extends SingleClassesTestBase {
     register(JAVA_17_PREVIEW, "TestSwitchPatternMatching20");
     // TODO: wrong variables are being used
     register(JAVA_17_PREVIEW, "TestSwitchPatternMatching21");
+    // TODO: incorrect fallthrough in test2, test2Null and testNonPattern
     register(JAVA_17_PREVIEW, "TestSwitchPatternMatching22");
 
     register(JAVA_17_PREVIEW, "TestSwitchPatternMatchingLoop");
@@ -866,6 +869,53 @@ public class SingleClassesTest extends SingleClassesTestBase {
     register(JAVA_8_NODEBUG, "TestByteVarIntMerge");
     register(JAVA_8, "TestFloatDupStoreTernary");
     register(JAVA_16, "TestRecordFakeSyntheticConstructor");
+
+    // TODO: Couldn't be decompiled
+    register(JAVA_17, "TestWhileAfterStringSwitch");
+    // TODO: Couldn't be decompiled
+    register(JAVA_11, "TestTryWithResourcesReturnFinallyDecrement");
+    // TODO: parsing failure!
+    register(JAVA_8, "TestTryInFinally");
+    // TODO: while loops with constant false condition are not allowed in java
+    register(JAVA_8, "TestConstantTernaryInLoopCondition");
+    // TODO: (Object) cast on the boxed constant is dropped, so instanceof is applied to a primitive
+    register(JAVA_17, "TestInstanceofBoxedConstant");
+    // TODO: Illegal but correct break added
+    register(JAVA_21, "TestPatternSwitchContinue");
+    // TODO: Weird var issue?
+    register(JAVA_16, "TestCompoundAssignmentInLoopSwitch");
+    // TODO: loop in finally loses its exit and becomes infinite
+    register(JAVA_11, "TestLoopInFinally");
+    // TODO: variable assigned in two cases is declared in both; switch (0) becomes switch (false) in testPatternSwitch
+    register(JAVA_21, "TestSwitchCaseAssignments");
+    // TODO: assignment in the try goes to an undeclared variable
+    register(JAVA_16, "TestAssignmentInTryDeclaration");
+    // TODO: empty switch doesn't constrain type of selector
+    register(JAVA_8, "TestSwitchConstantNoCases");
+    // TODO: break added after the finally that continues
+    register(JAVA_8, "TestBreakAfterFinallyContinue");
+    // TODO: scope issues
+    register(JAVA_8, "TestCodeMovedOutOfScope");
+    // TODO: Various issues with variables being merged
+    register(JAVA_8, "TestSlotSharedVariables");
+    // TODO: switch statement turned into an invalid switch expression
+    register(JAVA_21, "TestSwitchStatementAsExpression");
+    // TODO: code after the switch is moved into a new default, declaring the variable twice
+    register(JAVA_21, "TestCodeAfterSwitchInDefault");
+    // TODO: case ending in break is merged into the next case, falling through into a pattern
+    register(JAVA_21, "TestPatternSwitchBreakMerged");
+    // TODO: case null is moved so that a case falls through into a pattern
+    register(JAVA_21, "TestPatternSwitchNullReordered");
+    // TODO: break in the finally becomes <unknown>
+    register(JAVA_8, "TestBreakInFinallyInSwitch");
+    // TODO: unused concat is left as invalid
+    register(JAVA_11, "TestUnusedTernaryConcat");
+    // TODO: Fails to decompile: "No common supertype for ternary expression"
+    register(JAVA_8, "TestWideTernaryPreIncrement");
+    // TODO: binding is printed in place of the type and the operand is inlined
+    register(JAVA_16, "TestPatternInstanceofInitializerBeforeLoop");
+    // TODO: empty default is dropped
+    register(JAVA_21, "TestPatternSwitchEmptyDefault");
   }
 
   private void registerEntireClassPath() {
@@ -891,6 +941,7 @@ public class SingleClassesTest extends SingleClassesTestBase {
     register(JAVA_8, "TestTryWithResourcesLoop");
     register(JAVA_8, "TestTryWithResourcesMulti");
     register(JAVA_8, "TestTryWithResourcesNestedLoop");
+    // TODO: Decompilation failure
     register(JAVA_8, "TestTryWithResourcesReturn");
     // TODO: continue not explicit
     register(JAVA_8, "TestNestedLoops");

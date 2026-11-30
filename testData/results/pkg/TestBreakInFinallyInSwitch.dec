@@ -1,0 +1,83 @@
+package pkg;
+
+public class TestBreakInFinallyInSwitch {
+   // $VF: Could not properly define all variable types!
+   public void testTryWithResources() {
+      switch (0) {// 7
+         case 1:
+            try {
+               System.out.println("Hi");// 10
+               break;
+            } finally {
+               if (this != null) {// 12
+                  <unknown> var1;
+                  throw var1;// 15
+               }
+
+               return;// 19
+            }
+         default:
+            return;
+         case 2:
+      }
+   }// 17
+}
+
+class 'pkg/TestBreakInFinallyInSwitch' {
+   method 'testTryWithResources ()V' {
+      0      5
+      1      5
+      2      5
+      3      5
+      4      5
+      5      5
+      6      5
+      7      5
+      8      5
+      9      5
+      a      5
+      b      5
+      c      5
+      d      5
+      e      5
+      f      5
+      10      5
+      11      5
+      12      5
+      13      5
+      14      5
+      15      5
+      16      5
+      17      5
+      18      5
+      19      5
+      1a      5
+      1b      5
+      1c      8
+      1d      8
+      1e      8
+      1f      8
+      20      8
+      21      8
+      22      8
+      23      8
+      2c      11
+      2d      11
+      2e      11
+      2f      11
+      33      13
+      34      13
+      35      22
+      36      16
+   }
+}
+
+Lines mapping:
+7 <-> 6
+10 <-> 9
+12 <-> 12
+15 <-> 14
+17 <-> 23
+19 <-> 17
+Not mapped:
+13
