@@ -823,6 +823,10 @@ public final class UnpickSubstitutionUtils {
   @Nullable
   private static Object computeConstantValue(Exprent exprent) {
     if (exprent instanceof ConstExprent constExprent) {
+      if (constExprent.getValue() == null) {
+        // ConstExprents with null values are used for type literals in e.g. casts. They don't count as constants here
+        return null;
+      }
       if (constExprent.getConstType().equals(VarType.VARTYPE_CLASS)) {
         return new ClassLiteral(constExprent.getValue().toString());
       } else {

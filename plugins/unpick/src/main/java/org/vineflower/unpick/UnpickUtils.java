@@ -160,7 +160,7 @@ public final class UnpickUtils {
     StructMethodParametersAttribute methodParams = mt.getAttribute(StructGeneralAttribute.ATTRIBUTE_METHOD_PARAMETERS);
     if (methodParams != null) {
       List<StructMethodParametersAttribute.Entry> entries = methodParams.getEntries();
-      for (int i = 0; i < entries.size(); i++) {
+      for (int i = 0; i < Math.min(entries.size(), result.size()); i++) {
         if ((entries.get(i).myAccessFlags & CodeConstants.ACC_SYNTHETIC) != 0) {
           result.add(i, new ArrayList<>());
         }
