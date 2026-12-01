@@ -5,6 +5,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import net.fabricmc.fernflower.api.FabricJavadocStyle;
 import net.fabricmc.fernflower.api.IFabricJavadocProvider;
+import org.jetbrains.java.decompiler.api.java.ClassPassLocation;
 import org.jetbrains.java.decompiler.api.java.JavaPassLocation;
 import org.jetbrains.java.decompiler.api.plugin.StatementWriter;
 import org.jetbrains.java.decompiler.api.plugin.pass.PassContext;
@@ -87,6 +88,20 @@ public class ClassWriter implements StatementWriter {
     }
     StructClass cl = wrapper.getClassStruct();
 
+    try {
+      DecompilerContext.getCurrentContext().structContext.getPluginContext()
+        .runClassPasses(ClassPassLocation.BEFORE_LATE_METHOD_PROCESSING, node);
+    } catch (CancelationManager.CanceledException e) {
+      throw e;
+    } catch (Throwable t) {
+      DecompilerContext.getLogger().writeMessage("Class " + node.simpleName + " couldn't be written.",
+        IFernflowerLogger.Severity.WARN,
+        t);
+      writeException(buffer, t);
+
+      return false;
+    }
+
     // Very late switch processing, needs entire class to be decompiled for eclipse switchmap style switch-on-enum
     for (MethodWrapper method : wrapper.getMethods()) {
       DecompileRecord rec = new DecompileRecord(method.methodStruct);
@@ -125,6 +140,9 @@ public class ClassWriter implements StatementWriter {
     }
 
     try {
+      DecompilerContext.getCurrentContext().structContext.getPluginContext()
+        .runClassPasses(ClassPassLocation.AFTER_LATE_METHOD_PROCESSING, node);
+
       InitializerProcessor.extractInitializers(wrapper);
       InitializerProcessor.hideInitalizers(wrapper);
 
@@ -145,6 +163,9 @@ public class ClassWriter implements StatementWriter {
           mw.varproc.rerunClashing(mw.root);
         }
       }
+
+      DecompilerContext.getCurrentContext().structContext.getPluginContext()
+        .runClassPasses(ClassPassLocation.AFTER_LATE_CLASS_PROCESSING, node);
     } catch (CancelationManager.CanceledException e) {
       throw e;
     } catch (Throwable t) {
@@ -704,7 +725,10 @@ public class ClassWriter implements StatementWriter {
       appendJavadoc(buffer, javadocProvider.getClassJavadocStyle(cl), javadocProvider.getClassDoc(cl), indent);
     }
 
-    appendAnnotations(buffer, indent, cl, -1);
+    Set<String> annotationFilter = appendAnnotations(buffer, indent, cl, -1);
+    for (AnnotationExprent additionalAnnotation : wrapper.getAdditionalAnnotations()) {
+      appendAnnotation(buffer, indent, additionalAnnotation, annotationFilter);
+    }
 
     buffer.appendIndent(indent);
 
@@ -1850,16 +1874,7 @@ public class ClassWriter implements StatementWriter {
       StructAnnotationAttribute attribute = mb.getAttribute((Key<StructAnnotationAttribute>)key);
       if (attribute != null) {
         for (AnnotationExprent annotation : attribute.getAnnotations()) {
-          annotation.setDidWriteAlready(true);
-          buffer.appendIndent(indent);
-          filter.add(annotation.toJava(-1).convertToStringAndAllowDataDiscard());
-          buffer.append(annotation.toJava(indent));
-          if (indent < 0) {
-            buffer.append(' ');
-          }
-          else {
-            buffer.appendLineSeparator();
-          }
+          appendAnnotation(buffer, indent, annotation, filter);
         }
       }
     }
@@ -1872,6 +1887,19 @@ public class ClassWriter implements StatementWriter {
     appendTopLevelTypeAnnotations(buffer, indent, mb, targetType, -1, filter);
 
     return filter;
+  }
+
+  private static void appendAnnotation(TextBuffer buffer, int indent, AnnotationExprent annotation, Set<String> filter) {
+    annotation.setDidWriteAlready(true);
+    buffer.appendIndent(indent);
+    filter.add(annotation.toJava(-1).convertToStringAndAllowDataDiscard());
+    buffer.append(annotation.toJava(indent));
+    if (indent < 0) {
+      buffer.append(' ');
+    }
+    else {
+      buffer.appendLineSeparator();
+    }
   }
 
   // Returns true if a method with the given name and descriptor matches in the inheritance tree of the superclass.
