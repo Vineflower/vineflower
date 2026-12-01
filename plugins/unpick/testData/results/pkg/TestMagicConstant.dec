@@ -1,0 +1,26 @@
+package pkg;
+
+import org.intellij.lang.annotations.MagicConstant;
+
+public class TestMagicConstant {
+   @MagicConstant(flags = {Constants.INT_FLAG_BIT_0, Constants.INT_FLAG_BIT_1})
+   @interface Flags {
+   }
+
+   @MagicConstant(flagsFromClass = Constants.class)
+   @interface FlagsFromClass {
+   }
+
+   @MagicConstant(intValues = {Constants.INT_CONST_0, Constants.INT_CONST_1})
+   @interface Ints {
+   }
+
+   @MagicConstant(stringValues = {Constants.STRING_CONST_FOO, Constants.STRING_CONST_BAR})
+   @interface Strings {
+   }
+
+   @MagicConstant(valuesFromClass = Constants.class)
+   @interface ValuesFromClass {
+   }
+}
+
