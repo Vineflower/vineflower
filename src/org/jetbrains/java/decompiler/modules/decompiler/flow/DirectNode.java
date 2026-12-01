@@ -20,8 +20,8 @@ public class DirectNode {
 
   public List<Exprent> exprents = new ArrayList<>();
 
-  private final Map<DirectEdgeType, List<DirectEdge>> successors = new HashMap<>();
-  private final Map<DirectEdgeType, List<DirectEdge>> predecessors = new HashMap<>();
+  private final Map<DirectEdgeType, List<DirectEdge>> successors = new EnumMap<>(DirectEdgeType.class);
+  private final Map<DirectEdgeType, List<DirectEdge>> predecessors = new EnumMap<>(DirectEdgeType.class);
   public final DirectNode tryFinally;
 
   private DirectNode(DirectNodeType type, Statement statement, DirectNode tryFinally) {
@@ -80,7 +80,8 @@ public class DirectNode {
 
   @Override
   public int hashCode() {
-    return Objects.hash(type, id);
+    // same value as Objects.hash(type, id), without the varargs array
+    return 31 * (31 + type.hashCode()) + id.hashCode();
   }
 
   @Override

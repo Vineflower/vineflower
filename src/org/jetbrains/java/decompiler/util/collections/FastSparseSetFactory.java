@@ -5,13 +5,14 @@ import java.util.*;
 
 public class FastSparseSetFactory<E> {
 
-  private final PackedMap<E> colValuesInternal = new PackedMap<>();
+  private final PackedMap<E> colValuesInternal;
 
   private int lastBlock;
 
   private int lastMask;
 
   public FastSparseSetFactory(Collection<? extends E> set) {
+    colValuesInternal = new PackedMap<>(set.size());
 
     int block = -1;
     int mask = -1;
@@ -69,6 +70,8 @@ public class FastSparseSetFactory<E> {
 
     private int[] data;
     private int[] next;
+    // set while data and next may be referenced by another set, they must be cloned before being written to
+    private boolean shared;
 
     private FastSparseSet(FastSparseSetFactory<E> factory) {
       this.factory = factory;
@@ -92,10 +95,18 @@ public class FastSparseSetFactory<E> {
     }
 
     public FastSparseSet<E> getCopy() {
-      int[] newData = this.data.clone();
-      int[] newNext = this.next == null ? null : this.next.clone();
+      FastSparseSet<E> copy = new FastSparseSet<>(factory, data, next);
+      this.shared = true;
+      copy.shared = true;
+      return copy;
+    }
 
-      return new FastSparseSet<>(factory, newData, newNext);
+    private void unshare() {
+      if (shared) {
+        data = data.clone();
+        next = next == null ? null : next.clone();
+        shared = false;
+      }
     }
 
     private int[] ensureCapacity(int index) {
@@ -118,6 +129,8 @@ public class FastSparseSetFactory<E> {
     }
 
     public void add(E element) {
+      unshare();
+
       long index;
       if (!colValuesInternal.containsKey(element)) {
         index = factory.addElement(element);
@@ -148,6 +161,8 @@ public class FastSparseSetFactory<E> {
     }
 
     public void remove(E element) {
+      unshare();
+
       long index;
       if (!colValuesInternal.containsKey(element)) {
         index = factory.addElement(element);
@@ -206,6 +221,11 @@ public class FastSparseSetFactory<E> {
     }
 
     public void union(FastSparseSet<E> set) {
+      if (set.data == data) {
+        return; // same contents, nothing to add
+      }
+
+      unshare();
 
       int[] extdata = set.getData();
       int[] intdata = data;
@@ -230,6 +250,7 @@ public class FastSparseSetFactory<E> {
     }
 
     public void intersection(FastSparseSet<E> set) {
+      unshare();
       int[] extdata = set.getData();
       int[] intdata = data;
 
@@ -247,6 +268,7 @@ public class FastSparseSetFactory<E> {
     }
 
     public void complement(FastSparseSet<E> set) {
+      unshare();
 
       int[] extdata = set.getData();
       int[] intdata = data;
@@ -374,15 +396,17 @@ public class FastSparseSetFactory<E> {
 
   public static final class FastSparseSetIterator<E> implements Iterator<E> {
 
+    private final FastSparseSet<E> set;
     private final PackedMap<E> colValuesInternal;
-    private final int[] data;
-    private final int[] next;
+    private int[] data;
+    private int[] next;
     private final int size;
 
     private int pointer = -1;
     private int next_pointer = -1;
 
     private FastSparseSetIterator(FastSparseSet<E> set) {
+      this.set = set;
       colValuesInternal = set.getFactory().getInternalValuesCollection();
       data = set.getData();
       next = set.getNext();
@@ -445,6 +469,9 @@ public class FastSparseSetFactory<E> {
     @Override
     public void remove() {
       long index = colValuesInternal.get(pointer);
+      set.unshare();
+      data = set.getData();
+      next = set.getNext();
       data[PackedMap.unpackLow(index)] &= ~PackedMap.unpackHigh(index);
     }
   }

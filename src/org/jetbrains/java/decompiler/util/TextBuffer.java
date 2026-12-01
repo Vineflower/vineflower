@@ -407,19 +407,19 @@ public class TextBuffer {
    * - The formatter keeps track of the offset as a result of the reformat at each character in the text buffer, and
    *   applies them to the bytecode offsets afterwards, so that the line number mappings don't get messed up.
    */
-  private void reformatGroup(NewlineGroup group, List<Integer> offsetMapping, int extraIndent) {
+  private void reformatGroup(StringBuilder text, NewlineGroup group, OffsetMapping offsetMapping, int extraIndent) {
     int offset = offsetMapping.get(group.myStart);
     int actualStart = group.myStart + offset;
     // Find the last newline before the start of this group, so we know how long the line already is
-    int lastNewline = myStringBuilder.lastIndexOf(myLineSeparator, actualStart);
-    int nextNewline = myStringBuilder.indexOf(myLineSeparator, actualStart);
+    int lastNewline = text.lastIndexOf(myLineSeparator, actualStart);
+    int nextNewline = text.indexOf(myLineSeparator, actualStart);
     // Find the end of the first line of this group, if the group were to not be reformatted
     int firstPartEnd = nextNewline == -1 ? actualStart + group.myLength : Math.min(nextNewline, actualStart + group.myLength);
     // Go through all lines in the group, and find the longest one (without reformatting)
     int groupEndWithoutNewlines = lastNewline == -1 ? firstPartEnd : firstPartEnd - lastNewline;
     while (nextNewline != -1 && nextNewline <= actualStart + group.myLength) {
       int lineStart = nextNewline;
-      int lineEnd = nextNewline = myStringBuilder.indexOf(myLineSeparator, nextNewline + 1);
+      int lineEnd = nextNewline = text.indexOf(myLineSeparator, nextNewline + 1);
       if (lineEnd == -1 || lineEnd > actualStart + group.myLength) {
         lineEnd = actualStart + group.myLength;
       }
@@ -448,11 +448,11 @@ public class TextBuffer {
       assert offsetMapping.size() == pos + 1;
 
       // add extra indent after newlines
-      if (pos + offset + myLineSeparator.length() < myStringBuilder.length() && myStringBuilder.substring(pos + offset, pos + offset + myLineSeparator.length()).equals(myLineSeparator)) {
+      if (pos + offset + myLineSeparator.length() < text.length() && isLineSeparatorAt(text, pos + offset)) {
         // not for blank lines
-        if (!(pos + offset + myLineSeparator.length() * 2 < myStringBuilder.length()) || !myStringBuilder.substring(pos + offset + myLineSeparator.length(), pos + offset + myLineSeparator.length() * 2).equals(myLineSeparator)) {
+        if (!(pos + offset + myLineSeparator.length() * 2 < text.length()) || !isLineSeparatorAt(text, pos + offset + myLineSeparator.length())) {
           for (int i = 0; i < extraIndent; i++) {
-            myStringBuilder.insert(pos + offset + myLineSeparator.length(), myIndent);
+            text.insert(pos + offset + myLineSeparator.length(), myIndent);
           }
           offset += myIndent.length() * extraIndent;
         }
@@ -467,12 +467,12 @@ public class TextBuffer {
         // replace replaceables with newlines
         if (addNewLines && replacementIndex < group.myReplacements.size() && pos == group.myReplacements.get(replacementIndex).myStart) {
           NewlineGroup.Replacement replacement = group.myReplacements.get(replacementIndex);
-          myStringBuilder.replace(pos + offset, pos + offset + replacement.myLength, myLineSeparator);
+          text.replace(pos + offset, pos + offset + replacement.myLength, myLineSeparator);
           if (replacement.myDedent) {
             extraIndent = originalExtraIndent;
           }
           for (int i = 0; i < group.myBaseIndent + extraIndent; i++) {
-            myStringBuilder.insert(pos + offset + myLineSeparator.length(), myIndent);
+            text.insert(pos + offset + myLineSeparator.length(), myIndent);
           }
           offset += myIndent.length() * (group.myBaseIndent + extraIndent) + myLineSeparator.length() - replacement.myLength;
           replacementIndex++;
@@ -486,7 +486,7 @@ public class TextBuffer {
         int currentPos = pos;
         if (childrenIndex < group.myChildren.size() && group.myChildren.get(childrenIndex).myStart == currentPos) {
           NewlineGroup child = group.myChildren.get(childrenIndex);
-          reformatGroup(child, offsetMapping, extraIndent);
+          reformatGroup(text, child, offsetMapping, extraIndent);
           offset = offsetMapping.get(offsetMapping.size() - 1);
           pos += child.myLength;
           childrenIndex++;
@@ -511,6 +511,16 @@ public class TextBuffer {
   }
 
 
+  // Compares in place, as this runs for every character during reformatting and substring() would allocate
+  private boolean isLineSeparatorAt(StringBuilder text, int index) {
+    for (int i = 0; i < myLineSeparator.length(); i++) {
+      if (text.charAt(index + i) != myLineSeparator.charAt(i)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   public void reformat() {
     if (myCurrentGroup != myRootGroup) {
       throw new IllegalStateException("Cannot reformat while in a group");
@@ -524,11 +534,43 @@ public class TextBuffer {
 
     myRootGroup.myLength = myStringBuilder.length();
 
-    List<Integer> offsetMapping = new ArrayList<>(myStringBuilder.length());
+    StringBuilder text = myStringBuilder;
+    OffsetMapping offsetMapping = new OffsetMapping(text.length() + 1);
     offsetMapping.add(0);
-    reformatGroup(myRootGroup, offsetMapping, 0);
+    reformatGroup(text, myRootGroup, offsetMapping, 0);
 
     myBytecodeOffsetMapping.replaceAll((key, value) -> value + offsetMapping.get(value));
+  }
+
+  // for each position in the original text, how far it has moved
+  private static final class OffsetMapping {
+    private int[] offsets;
+    private int size = 0;
+
+    OffsetMapping(int expectedSize) {
+      offsets = new int[Math.max(expectedSize, 1)];
+    }
+
+    void add(int offset) {
+      if (size == offsets.length) {
+        offsets = Arrays.copyOf(offsets, size * 2);
+      }
+      offsets[size++] = offset;
+    }
+
+    int get(int index) {
+      Objects.checkIndex(index, size);
+      return offsets[index];
+    }
+
+    void set(int index, int offset) {
+      Objects.checkIndex(index, size);
+      offsets[index] = offset;
+    }
+
+    int size() {
+      return size;
+    }
   }
 
   public boolean contentEquals(String string) {
@@ -850,7 +892,8 @@ public class TextBuffer {
 
     @Override
     public int hashCode() {
-      return Objects.hash(myBytecodeOffset, myClass, myMethod);
+      // same value as Objects.hash, without the varargs array and boxing
+      return 31 * (31 * (31 + myBytecodeOffset) + Objects.hashCode(myClass)) + Objects.hashCode(myMethod);
     }
 
     @Override
