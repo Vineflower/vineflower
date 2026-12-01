@@ -15,8 +15,15 @@ public interface UnpickOptions {
   @IFernflowerPreferences.Type(DecompilerOption.Type.STRING)
   String UNPICK_FILES = "unpick-files";
 
+  @IFernflowerPreferences.Name("[DEPRECATED] Keep Literals As Is")
+  @IFernflowerPreferences.Description("Keep NaN, infinities, and pi values as is without resugaring them. Equivalent to use-builtin-unpick-files=0. Deprecated, do not use")
+  @IFernflowerPreferences.ShortName("lit")
+  @IFernflowerPreferences.Type(DecompilerOption.Type.BOOLEAN)
+  String LITERALS_AS_IS = "keep-literals";
+
   static void addDefaults(PluginOptions.AddDefaults cons) {
     cons.addDefault(USE_BUILTIN_UNPICK_FILES, "1");
     cons.addDefault(UNPICK_FILES, "");
+    cons.addDefault(LITERALS_AS_IS, "0");
   }
 }

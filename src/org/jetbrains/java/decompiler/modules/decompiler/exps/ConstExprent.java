@@ -212,6 +212,8 @@ public class ConstExprent extends Exprent {
           return buf.append("-1.0 / 0.0");
         }
 
+        // Try to convert the double representation of the value to the float representation, to output the cleanest version of the value.
+        // This patch is based on work in ForgeFlower submitted by Pokechu22.
         float floatRepresentation = (float) doubleVal;
         if (radix == 16) {
           if (floatRepresentation == doubleVal && Float.toHexString(floatRepresentation).length() < Double.toHexString(doubleVal).length()) {
@@ -220,8 +222,6 @@ public class ConstExprent extends Exprent {
             buf.append(Double.toHexString(doubleVal).toUpperCase(Locale.ROOT).replace('P', 'p'));
           }
         } else {
-          // Try to convert the double representation of the value to the float representation, to output the cleanest version of the value.
-          // This patch is based on work in ForgeFlower submitted by Pokechu22.
           if (floatRepresentation == doubleVal && trimFloat(Float.toString(floatRepresentation), floatRepresentation).length() < trimDouble(Double.toString(doubleVal), doubleVal).length()) {
             return buf.append(trimFloat(Float.toString(floatRepresentation), floatRepresentation)).append("F");
           } else {

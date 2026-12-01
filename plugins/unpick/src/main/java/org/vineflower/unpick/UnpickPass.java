@@ -69,7 +69,7 @@ public class UnpickPass implements ClassPass {
   }
 
   private static void loadBuiltInDefinitions(UnpickDefinitions defs) throws IOException {
-    if (!DecompilerContext.getOption(UnpickOptions.USE_BUILTIN_UNPICK_FILES)) {
+    if (!DecompilerContext.getOption(UnpickOptions.USE_BUILTIN_UNPICK_FILES) || DecompilerContext.getOption(UnpickOptions.LITERALS_AS_IS)) {
       return;
     }
 
@@ -83,12 +83,15 @@ public class UnpickPass implements ClassPass {
   }
 
   private static void loadCustomDefinitions(UnpickDefinitions defs) throws IOException {
-    String unpickFiles = (String) DecompilerContext.getProperty(UnpickOptions.UNPICK_FILES);
-    if (unpickFiles.isEmpty()) {
-      return;
+    UnpickDefinitionProvider provider = (UnpickDefinitionProvider) DecompilerContext.getProperty(UnpickDefinitionProvider.PROPERTY_NAME);
+    if (provider != null) {
+      provider.provide(defs);
     }
 
-    loadCustomDefinitions(Path.of(unpickFiles), defs);
+    String unpickFiles = (String) DecompilerContext.getProperty(UnpickOptions.UNPICK_FILES);
+    if (!unpickFiles.isEmpty()) {
+      loadCustomDefinitions(Path.of(unpickFiles), defs);
+    }
   }
 
   private static void loadCustomDefinitions(Path path, UnpickDefinitions defs) throws IOException {

@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 public class UnpickDefinitions extends UnpickV3Visitor {
-  public boolean areDefinitionsFromVineflower = true;
+  boolean areDefinitionsFromVineflower = true;
   public final Map<DataType, GroupData> defaultGroups = new HashMap<>();
   public final Map<String, GroupData> groups = new HashMap<>();
   public final Map<String, TargetField> targetFields = new HashMap<>();
