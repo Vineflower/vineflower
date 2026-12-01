@@ -73,7 +73,7 @@ public class SingleFileSaver implements IResultSaver, AutoCloseable {
     if (output != null)
       throw new UnsupportedOperationException("Attempted to write multiple archives at the same time");
     try {
-      FileOutputStream stream = new FileOutputStream(target);
+      OutputStream stream = new BufferedOutputStream(new FileOutputStream(target), 65536);
       isJar = manifest != null;
       output = isJar ? new JarOutputStream(stream, manifest) : new ZipOutputStream(stream);
     } catch (IOException e) {

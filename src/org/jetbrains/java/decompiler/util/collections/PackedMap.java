@@ -1,5 +1,6 @@
 package org.jetbrains.java.decompiler.util.collections;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -11,11 +12,21 @@ import java.util.Map;
  * @param <K> key type
  */
 final class PackedMap<K> {
-  private long[] values = new long[16];
-  private Object[] keys = new Object[16];
-  // TODO: is there a way to improve this to not use boxed indices?
-  private final Map<K, Integer> mapKeys = new HashMap<>();
+  private long[] values;
+  private Object[] keys;
+  // Small non-negative Integer keys, the common case, are looked up in an array that holds index + 1, or 0 if absent.
+  // Other keys use the map, which is only created when needed.
+  private static final int ARRAY_KEY_LIMIT = 1 << 12;
+  private int[] arrayKeys;
+  private Map<K, Integer> mapKeys;
   private int size = 0;
+
+  PackedMap(int expectedSize) {
+    int capacity = Math.max(expectedSize, 16);
+    values = new long[capacity];
+    keys = new Object[capacity];
+    arrayKeys = new int[capacity];
+  }
 
   public long putWithKey(int high, int low, K key) {
     long packed = PackedMap.pack(high, low);
@@ -24,12 +35,10 @@ final class PackedMap<K> {
   }
 
   public void putWithKey(long element, K key) {
-    Integer index = mapKeys.get(key);
+    int index = indexOf(key);
 
-    if (index != null) {
-      int iIndex = index;
-
-      values[iIndex] = element;
+    if (index >= 0) {
+      values[index] = element;
     } else {
       int iIndex = size;
       if (iIndex >= values.length) {
@@ -38,23 +47,52 @@ final class PackedMap<K> {
 
       values[iIndex] = element;
       keys[iIndex] = key;
-      mapKeys.put(key, iIndex);
+      setIndex(key, iIndex);
 
       size++;
     }
   }
 
   public boolean containsKey(K key) {
-    return mapKeys.containsKey(key);
+    return indexOf(key) >= 0;
   }
 
   public long getWithKey(K key) {
-    Integer integer = mapKeys.get(key);
-    if (integer == null) {
+    int index = indexOf(key);
+    if (index < 0) {
       throw new IllegalArgumentException("Key not found: " + key + " in key map. Use containsKey to check if it exists first!");
     }
 
-    return values[integer];
+    return values[index];
+  }
+
+  private static boolean isArrayKey(Object key) {
+    return key instanceof Integer && (Integer) key >= 0 && (Integer) key < ARRAY_KEY_LIMIT;
+  }
+
+  private int indexOf(K key) {
+    if (isArrayKey(key)) {
+      int i = (Integer) key;
+      return i < arrayKeys.length ? arrayKeys[i] - 1 : -1;
+    }
+
+    Integer index = mapKeys == null ? null : mapKeys.get(key);
+    return index == null ? -1 : index;
+  }
+
+  private void setIndex(K key, int index) {
+    if (isArrayKey(key)) {
+      int i = (Integer) key;
+      if (i >= arrayKeys.length) {
+        arrayKeys = Arrays.copyOf(arrayKeys, Math.max(i + 1, arrayKeys.length * 2));
+      }
+      arrayKeys[i] = index + 1;
+    } else {
+      if (mapKeys == null) {
+        mapKeys = new HashMap<>();
+      }
+      mapKeys.put(key, index);
+    }
   }
 
   public long get(int index) {
