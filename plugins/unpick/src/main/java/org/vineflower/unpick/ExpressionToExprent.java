@@ -1,6 +1,7 @@
 package org.vineflower.unpick;
 
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.UnknownNullability;
 import org.jetbrains.java.decompiler.main.DecompilerContext;
 import org.jetbrains.java.decompiler.main.rels.MethodWrapper;
 import org.jetbrains.java.decompiler.modules.decompiler.exps.ConstExprent;
@@ -30,6 +31,7 @@ public class ExpressionToExprent extends ExpressionVisitor {
   private final MethodWrapper nonStaticMethodWrapper;
   @Nullable
   private final BitSet bytecodeOffsets;
+  @UnknownNullability // late-initialized
   public Exprent result;
 
   public ExpressionToExprent(@Nullable MethodWrapper nonStaticMethodWrapper, @Nullable BitSet bytecodeOffsets) {

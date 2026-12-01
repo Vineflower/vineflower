@@ -25,6 +25,7 @@ public final class DataTypeUtils {
   private DataTypeUtils() {
   }
 
+  @Nullable
   public static DataType descriptorToDataType(String desc) {
     return switch (desc) {
       case "B" -> DataType.BYTE;
@@ -145,6 +146,7 @@ public final class DataTypeUtils {
     };
   }
 
+  @Nullable
   private static <T extends Number> T tryCastToDoubleFittingNumberExact(@Nullable Object value, Function<Number, T> castFunction) {
     if (value instanceof Character c) {
       T result = castFunction.apply((int) c);

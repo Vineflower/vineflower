@@ -2,6 +2,7 @@ package org.vineflower.unpick;
 
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.UnknownNullability;
 import org.jetbrains.java.decompiler.code.CodeConstants;
 import org.jetbrains.java.decompiler.main.DecompilerContext;
 import org.jetbrains.java.decompiler.struct.StructClass;
@@ -21,6 +22,7 @@ import org.vineflower.unpick.parser.tree.expr.UnaryExpression;
 import java.util.Objects;
 
 public class ExpressionEvaluator extends ExpressionVisitor {
+  @UnknownNullability // late-initialized
   public Object result;
 
   @Override

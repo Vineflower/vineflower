@@ -1,13 +1,15 @@
 package org.jetbrains.java.decompiler.util;
 
-public final class MutableObject<T> {
+import org.jetbrains.annotations.Nullable;
+
+public final class MutableObject<T extends @Nullable Object> {
   private T value;
 
   private MutableObject(T value) {
     this.value = value;
   }
 
-  public static <T> MutableObject<T> of(T value) {
+  public static <T extends @Nullable Object> MutableObject<T> of(T value) {
     return new MutableObject<>(value);
   }
 

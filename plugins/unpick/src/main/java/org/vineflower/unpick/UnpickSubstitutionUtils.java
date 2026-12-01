@@ -444,14 +444,14 @@ public final class UnpickSubstitutionUtils {
     Set<String> disallowedFieldRefs,
     Set<String> groupNames,
     VarType type,
-    Object constantValue
+    @Nullable Object constantValue
   ) {
     DataType constantType = DataTypeUtils.getDataType(constantValue);
     MutableObject<Boolean> isReplacementExprFromVineflower = MutableObject.of(false);
-    MutableObject<Expression> replacementExpr = MutableObject.of(null);
+    MutableObject<@Nullable Expression> replacementExpr = MutableObject.of(null);
     Map<Long, Expression> replacementFlags = new LinkedHashMap<>();
     Set<Long> replacementFlagsFromVineflower = new HashSet<>();
-    MutableObject<GroupFormat> bestFormat = MutableObject.of(null);
+    MutableObject<@Nullable GroupFormat> bestFormat = MutableObject.of(null);
 
     long flagsMask = constantType == DataType.LONG ? 0xffff_ffff_ffff_ffffL : 0xffff_ffffL;
     Long targetFlags = getAsFlags(constantValue, flagsMask);
@@ -513,7 +513,7 @@ public final class UnpickSubstitutionUtils {
   }
 
   @Nullable
-  private static Long getAsFlags(Object constantValue, long mask) {
+  private static Long getAsFlags(@Nullable Object constantValue, long mask) {
     Long targetLong = (Long) DataTypeUtils.tryCastExact(constantValue, DataType.LONG);
     return targetLong == null ? null : targetLong & mask;
   }
@@ -521,10 +521,10 @@ public final class UnpickSubstitutionUtils {
   @Nullable
   private static Expression getBestFlagsExpression(
     Map<Long, Expression> replacementData,
-    DataType constantType,
+    @Nullable DataType constantType,
     long targetFlags,
     long flagsMask,
-    GroupFormat bestFormat
+    @Nullable GroupFormat bestFormat
   ) {
     List<Expression> positiveSet = new ArrayList<>();
     long positiveResidual = getMinimalFlags(targetFlags, replacementData, positiveSet);

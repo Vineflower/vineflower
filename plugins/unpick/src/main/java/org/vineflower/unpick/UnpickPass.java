@@ -1,6 +1,5 @@
 package org.vineflower.unpick;
 
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.java.decompiler.api.plugin.pass.ClassPass;
 import org.jetbrains.java.decompiler.main.ClassesProcessor;
 import org.jetbrains.java.decompiler.main.DecompilerContext;
@@ -96,8 +95,7 @@ public class UnpickPass implements ClassPass {
     if (Files.isDirectory(path)) {
       Files.walkFileTree(path, new SimpleFileVisitor<>() {
         @Override
-        @NotNull
-        public FileVisitResult visitFile(@NotNull Path file, @NotNull BasicFileAttributes attrs) throws IOException {
+        public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
           loadCustomDefinitions(file, defs);
           return FileVisitResult.CONTINUE;
         }

@@ -1,5 +1,6 @@
 package org.vineflower.unpick;
 
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.java.decompiler.main.ClassesProcessor;
 import org.jetbrains.java.decompiler.main.rels.MethodWrapper;
 import org.jetbrains.java.decompiler.modules.decompiler.exps.AssignmentExprent;
@@ -134,7 +135,7 @@ public final class UnpickPropagationUtils {
       } else if (exprent instanceof SwitchHeadExprent switchHeadExprent) {
         List<Exprent> subjectAndCases = new ArrayList<>();
         subjectAndCases.add(switchHeadExprent.getValue());
-        for (List<Exprent> caze : switchHeadExprent.getCaseValues()) {
+        for (List<@Nullable Exprent> caze : switchHeadExprent.getCaseValues()) {
           for (Exprent caseValue : caze) {
             if (caseValue != null) {
               subjectAndCases.add(caseValue);
