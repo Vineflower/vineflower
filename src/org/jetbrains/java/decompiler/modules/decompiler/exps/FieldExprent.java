@@ -35,7 +35,7 @@ public class FieldExprent extends Exprent {
   private final String classname;
   private final boolean isStatic;
   private Exprent instance;
-  private final FieldDescriptor descriptor;
+  private FieldDescriptor descriptor;
   private boolean forceQualified = false;
   private boolean isQualifier = false;
   private boolean wasCondy = false;
@@ -296,6 +296,10 @@ public class FieldExprent extends Exprent {
   @Override
   public void setIsQualifier() {
     isQualifier = true;
+  }
+
+  public void setDescriptor(FieldDescriptor descriptor) {
+    this.descriptor = descriptor;
   }
 
   @Override
