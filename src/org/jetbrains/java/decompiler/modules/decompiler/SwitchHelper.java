@@ -434,8 +434,11 @@ public final class SwitchHelper {
     }
     Exprent realExpr = assignment.getRight();
 
-    Exprent headEx = switchHead.getValue() instanceof InvocationExprent val
-      ? val.getInstance() : switchHead.getValue();
+    // sometimes switches have fieldexpr in switch head with a tmp assignment var (left side is used in cases)
+    Exprent headEx = switchHead.getValue() instanceof InvocationExprent val ? val.getInstance() : switchHead.getValue();
+    if (headEx instanceof FieldExprent fieldExpr) {
+      headEx = assignment.getLeft();
+    }
 
     if (!(headEx instanceof VarExprent headVar)) {
       return null;
@@ -947,16 +950,18 @@ public final class SwitchHelper {
       }
       Exprent firstHeadExpr = firstHeadValInvoc.getInstance();
 
-      // Get the main String variable that is matched against in the switch head.
-      VarExprent switchVar;
+      // Get the main String exprent that is matched against in the switch head.
+      Exprent targetHeadExpr;
       if (firstHeadExpr instanceof VarExprent varExpr) {
-        switchVar = varExpr;
+        targetHeadExpr = varExpr;
       } else if (firstHeadExpr instanceof InvocationExprent invocExpr
         && invocExpr.getInstance() instanceof VarExprent varExpr) {
-        switchVar = varExpr;
+        targetHeadExpr = varExpr;
       } else if (firstHeadExpr instanceof AssignmentExprent assignExpr
         && assignExpr.getLeft() instanceof VarExprent varExpr) {
-        switchVar = varExpr;
+        targetHeadExpr = varExpr;
+      } else if (firstHeadExpr instanceof FieldExprent fieldExpr) {
+        targetHeadExpr = fieldExpr;
       } else {
         return false;
       }
@@ -1009,14 +1014,14 @@ public final class SwitchHelper {
             for (Exprent oper : condFunc.getLstOperands()) {
               if (!(oper instanceof InvocationExprent condInvoc)
                 || !condInvoc.getName().equals("equals")
-                || !condInvoc.getInstance().equals(switchVar)
+                || !condInvoc.getInstance().equals(targetHeadExpr)
                 && (possibleDupVar != null && !condInvoc.getInstance().equals(possibleDupVar.tmpVar()))) {
                 return false;
               }
             }
           } else if (!(ifCond instanceof InvocationExprent condInvoc)
             || !condInvoc.getName().equals("equals")
-            || !condInvoc.getInstance().equals(switchVar)
+            || !condInvoc.getInstance().equals(targetHeadExpr)
             && (possibleDupVar != null && !condInvoc.getInstance().equals(possibleDupVar.tmpVar()))) {
             // The if statement not containing an equals on the switch head var/duplicate stack var
             // with the case string means that this is not a string-switch.

@@ -600,6 +600,7 @@ public class SingleClassesTest extends SingleClassesTestBase {
     registerRaw(CUSTOM, "TestEclipseSwitchEnum");
     registerRaw(CUSTOM, "TestEclipseSwitchString");
     registerRaw(CUSTOM, "TestEclipseSwitchString2");
+    registerRaw(CUSTOM, "TestEclipseSwitchStringOnField");
     registerRaw(CUSTOM, "TestStringConcatJ19");
     register(JAVA_8, "TestNestedAnonymousClass");
     // TODO: ppmm not created in test4-5
