@@ -1,0 +1,76 @@
+package pkg;
+
+public class TestPatternSwitchContinue {
+   public void testWhile(Object x) {
+      while (true) {
+         switch (x) {// 8
+            case Long l:// 9
+               switch (x) {// 10
+                  default:
+                     break;
+               }
+            case Character var5:// 14
+               break;
+            default:
+         }
+      }
+   }
+}
+
+class 'pkg/TestPatternSwitchContinue' {
+   method 'testWhile (Ljava/lang/Object;)V' {
+      0      5
+      10      5
+      11      5
+      12      5
+      13      5
+      14      5
+      15      5
+      16      5
+      17      5
+      18      5
+      19      5
+      1a      5
+      1b      5
+      1c      5
+      1d      5
+      1e      5
+      1f      5
+      20      5
+      21      5
+      22      5
+      23      5
+      24      5
+      25      5
+      26      5
+      27      5
+      28      5
+      29      5
+      2a      5
+      2b      5
+      30      6
+      31      6
+      32      7
+      46      7
+      47      7
+      48      7
+      49      7
+      4a      7
+      4b      7
+      4c      7
+      4d      7
+      4e      7
+      4f      7
+      57      11
+      58      11
+   }
+}
+
+Lines mapping:
+8 <-> 6
+9 <-> 7
+10 <-> 8
+14 <-> 12
+Not mapped:
+12
+15

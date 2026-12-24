@@ -1,17 +1,41 @@
 package pkg;
 
 public class TestArrayForeach {
-   public void test() {
+   public void test1() {
       int[] array = new int[]{1, 2, 3, 4};// 5
 
       for (int i : array) {// 6
          System.out.println(i);// 7
       }
    }// 9
+
+   public void test2() {
+      int[] array = new int[]{1, 2, 3, 4};// 12
+      int[] var2 = array;// 13
+      int var3 = var2.length;
+      byte var4 = 0;
+      if (var4 < var3) {
+         int i = var2[var4];
+         throw new IllegalStateException();// 14
+      }
+   }// 16
+
+   public void test3() {
+      int[] array = new int[]{1, 2, 3, 4};// 19
+      int[] var2 = array;// 20
+      int var3 = var2.length;
+      byte var4 = 0;
+      if (var4 < var3) {
+         int i = var2[var4];
+
+         while (true) {
+         }
+      }
+   }// 23
 }
 
 class 'pkg/TestArrayForeach' {
-   method 'test ()V' {
+   method 'test1 ()V' {
       5      4
       9      4
       d      4
@@ -38,6 +62,65 @@ class 'pkg/TestArrayForeach' {
       32      6
       36      9
    }
+
+   method 'test2 ()V' {
+      5      12
+      9      12
+      d      12
+      11      12
+      13      12
+      14      13
+      15      13
+      16      14
+      17      14
+      18      14
+      19      15
+      1a      15
+      1b      15
+      1c      16
+      1d      16
+      1e      16
+      1f      16
+      20      16
+      21      16
+      22      17
+      23      17
+      24      17
+      25      17
+      26      17
+      27      17
+      2f      18
+      30      20
+   }
+
+   method 'test3 ()V' {
+      5      23
+      9      23
+      d      23
+      11      23
+      13      23
+      14      24
+      15      24
+      16      25
+      17      25
+      18      25
+      19      26
+      1a      26
+      1b      26
+      1c      27
+      1d      27
+      1e      27
+      1f      27
+      20      27
+      21      27
+      22      28
+      23      28
+      24      28
+      25      28
+      26      28
+      27      28
+      2b      33
+   }
 }
 
 Lines mapping:
@@ -45,3 +128,12 @@ Lines mapping:
 6 <-> 7
 7 <-> 8
 9 <-> 10
+12 <-> 13
+13 <-> 14
+14 <-> 19
+16 <-> 21
+19 <-> 24
+20 <-> 25
+23 <-> 34
+Not mapped:
+21

@@ -1,0 +1,30 @@
+package pkg;
+
+public class TestSwitchConstantNoCases {
+   public void test() {
+      switch (false) {// 6
+      }
+   }// 9
+}
+
+class 'pkg/TestSwitchConstantNoCases' {
+   method 'test ()V' {
+      0      4
+      1      4
+      2      4
+      3      4
+      4      4
+      5      4
+      6      4
+      7      4
+      8      4
+      9      4
+      a      4
+      b      4
+      c      6
+   }
+}
+
+Lines mapping:
+6 <-> 5
+9 <-> 7

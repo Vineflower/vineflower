@@ -1,0 +1,74 @@
+package pkg;
+
+public class TestBreakAfterFinallyContinue {
+   public void test() {
+      while (true) {
+         switch (0) {// 7
+            case 1:
+               try {
+                  throw new NullPointerException();// 10
+               } catch (NullPointerException var6) {// 11
+               } catch (RuntimeException var7) {// 12
+               } finally {
+                  continue;// 14
+               }
+               break;
+            case 2:
+               System.out.println("b");// 17
+         }
+      }
+   }
+}
+
+class 'pkg/TestBreakAfterFinallyContinue' {
+   method 'test ()V' {
+      0      5
+      1      5
+      2      5
+      3      5
+      4      5
+      5      5
+      6      5
+      7      5
+      8      5
+      9      5
+      a      5
+      b      5
+      c      5
+      d      5
+      e      5
+      f      5
+      10      5
+      11      5
+      12      5
+      13      5
+      14      5
+      15      5
+      16      5
+      17      5
+      18      5
+      19      5
+      1a      5
+      1b      5
+      23      8
+      24      9
+      28      10
+      2d      12
+      30      16
+      31      16
+      32      16
+      33      16
+      34      16
+      35      16
+      36      16
+      37      16
+   }
+}
+
+Lines mapping:
+7 <-> 6
+10 <-> 9
+11 <-> 10
+12 <-> 11
+14 <-> 13
+17 <-> 17

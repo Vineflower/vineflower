@@ -1,0 +1,108 @@
+package pkg;
+
+public class TestTryInFinally {
+   public void testTryCatchFinally() {
+      // $VF: Couldn't be decompiled
+      // Bytecode:
+      // 00: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 03: ldc "Hello"
+      // 05: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 08: new java/lang/RuntimeException
+      // 0b: dup
+      // 0c: invokespecial java/lang/RuntimeException.<init> ()V
+      // 0f: athrow
+      // 10: astore 1
+      // 11: goto 17
+      // 14: astore 2
+      // 15: aload 2
+      // 16: athrow
+      // 17: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 1a: ldc "Bye"
+      // 1c: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 1f: goto 3f
+      // 22: astore 3
+      // 23: new java/lang/RuntimeException
+      // 26: dup
+      // 27: invokespecial java/lang/RuntimeException.<init> ()V
+      // 2a: athrow
+      // 2b: astore 4
+      // 2d: goto 35
+      // 30: astore 5
+      // 32: aload 5
+      // 34: athrow
+      // 35: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 38: ldc "Bye"
+      // 3a: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 3d: aload 3
+      // 3e: athrow
+      // 3f: return
+      // try (3 -> 7): 7 java/lang/RuntimeException
+      // try (3 -> 8): 9 null
+      // try (0 -> 3): 16 null
+      // try (17 -> 21): 21 java/lang/RuntimeException
+      // try (17 -> 22): 23 null
+      // try (23 -> 24): 23 null
+   }
+
+   public void testTryCatchFinallyNoEmpty() {
+      // $VF: Couldn't be decompiled
+      // Bytecode:
+      // 00: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 03: ldc "Hello"
+      // 05: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 08: new java/lang/RuntimeException
+      // 0b: dup
+      // 0c: invokespecial java/lang/RuntimeException.<init> ()V
+      // 0f: athrow
+      // 10: astore 1
+      // 11: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 14: ldc "catch"
+      // 16: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 19: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 1c: ldc "fin"
+      // 1e: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 21: goto 2f
+      // 24: astore 2
+      // 25: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 28: ldc "fin"
+      // 2a: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 2d: aload 2
+      // 2e: athrow
+      // 2f: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 32: ldc "Bye"
+      // 34: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 37: goto 6f
+      // 3a: astore 3
+      // 3b: new java/lang/RuntimeException
+      // 3e: dup
+      // 3f: invokespecial java/lang/RuntimeException.<init> ()V
+      // 42: athrow
+      // 43: astore 4
+      // 45: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 48: ldc "catch"
+      // 4a: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 4d: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 50: ldc "fin"
+      // 52: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 55: goto 65
+      // 58: astore 5
+      // 5a: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 5d: ldc "fin"
+      // 5f: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 62: aload 5
+      // 64: athrow
+      // 65: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 68: ldc "Bye"
+      // 6a: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 6d: aload 3
+      // 6e: athrow
+      // 6f: return
+      // try (3 -> 7): 7 java/lang/RuntimeException
+      // try (3 -> 11): 15 null
+      // try (0 -> 3): 25 null
+      // try (26 -> 30): 30 java/lang/RuntimeException
+      // try (26 -> 34): 38 null
+      // try (38 -> 39): 38 null
+   }
+}
+

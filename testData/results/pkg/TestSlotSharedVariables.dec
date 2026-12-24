@@ -1,0 +1,302 @@
+package pkg;
+
+import java.lang.annotation.ElementType;
+import java.util.Scanner;
+
+public class TestSlotSharedVariables {
+   public void testNullIntCollision() {
+      boolean var1 = false;// 10
+      var1 = null;// 13
+   }// 15
+
+   public void testForEachIndex() {
+      Object[] a = new Object[0];// 19
+      new Object();
+      Object c = null;// 20
+      a = new String[0];// 23
+      int b = a.length;
+      c = 0;
+      if (var6 < b) {
+         String s = (String)a[var6];
+      }
+   }// 26
+
+   public void testSiblingBlocksInSwitch() {
+      short s = 0;// 29
+      switch (s) {// 30
+         case 31914:
+            String[][][][][][] a = (String[][][][][][])null;// 33
+            String[][] var3 = new String[3][];// 34
+            Object[][][] c = new Object[2][][];// 36
+            var3 = new Object[1][];// 37
+      }
+   }// 39
+
+   public void testSiblingBlocks() {
+      ElementType type = ElementType.TYPE;// 43
+      boolean var2 = false;// 44
+      type = 0.0;// 46
+   }// 47
+
+   public void testForVariableAndObject() {
+      double d = 41.04;// 50
+
+      while (d <= 0.0) {
+         d /= 40.57;
+      }
+
+      d = (double)"";// 52
+   }// 53
+
+   public void testForVariableAndObjectCompared() {
+      boolean o = false;// 56
+      new Object();
+      o = (boolean)(new Object());// 60
+      System.out.println(o != null ? 0.0F : 0.0F);// 61
+   }// 62
+
+   public void testTryWithResources() {
+      Object o = null;// 66
+      String var2 = "";// 67
+      switch (ElementType.TYPE) {// 69
+         default:
+            o = new Scanner("abc");// 71
+            Object var6 = null;
+            if (o != null) {// 72
+               if (var6 != null) {
+                  try {
+                     o.close();
+                  } catch (Throwable var4) {
+                     var6.addSuppressed(var4);
+                  }
+               } else {
+                  o.close();
+               }
+            }
+      }
+   }// 74
+
+   public void testUnusedCharStore() {
+      char c = 0;// 77
+      char var2 = false;// 78
+   }// 79
+}
+
+class 'pkg/TestSlotSharedVariables' {
+   method 'testNullIntCollision ()V' {
+      0      7
+      1      7
+      2      8
+      3      8
+      4      9
+   }
+
+   method 'testForEachIndex ()V' {
+      0      12
+      4      12
+      d      14
+      e      14
+      12      15
+      16      15
+      17      16
+      18      16
+      19      16
+      1a      17
+      1b      17
+      1c      18
+      1d      18
+      1e      18
+      1f      18
+      20      18
+      21      19
+      22      19
+      23      19
+      24      19
+      25      19
+      29      21
+   }
+
+   method 'testSiblingBlocksInSwitch ()V' {
+      0      24
+      1      24
+      2      25
+      3      25
+      4      25
+      5      25
+      6      25
+      7      25
+      8      25
+      9      25
+      a      25
+      b      25
+      c      25
+      d      25
+      e      25
+      f      25
+      10      25
+      11      25
+      12      25
+      13      25
+      14      27
+      15      27
+      16      27
+      17      27
+      18      27
+      19      28
+      1d      28
+      1e      29
+      22      29
+      23      30
+      27      30
+      28      32
+   }
+
+   method 'testSiblingBlocks ()V' {
+      0      35
+      1      35
+      2      35
+      3      35
+      4      36
+      5      36
+      6      37
+      7      37
+      8      37
+      9      37
+      a      37
+      b      38
+   }
+
+   method 'testForVariableAndObject ()V' {
+      0      41
+      1      41
+      2      41
+      3      41
+      4      43
+      5      43
+      6      43
+      b      44
+      c      44
+      d      44
+      f      44
+      13      47
+      14      47
+      15      47
+      16      48
+   }
+
+   method 'testForVariableAndObjectCompared ()V' {
+      0      51
+      1      51
+      11      53
+      12      54
+      13      54
+      14      54
+      15      54
+      16      54
+      17      54
+      18      54
+      19      54
+      1d      54
+      1e      54
+      1f      54
+      20      54
+      21      55
+   }
+
+   method 'testTryWithResources ()V' {
+      0      58
+      1      58
+      2      59
+      3      59
+      4      59
+      8      60
+      9      60
+      a      60
+      e      60
+      f      60
+      10      60
+      11      60
+      12      60
+      13      60
+      14      60
+      15      60
+      16      60
+      17      60
+      1c      62
+      1d      62
+      21      62
+      22      63
+      23      63
+      24      64
+      25      64
+      26      64
+      27      64
+      28      65
+      29      65
+      2a      65
+      2b      65
+      2c      67
+      2d      67
+      2e      67
+      2f      67
+      33      68
+      34      69
+      35      69
+      36      69
+      37      69
+      38      69
+      3c      72
+      3d      72
+      3e      72
+      3f      72
+      40      76
+   }
+
+   method 'testUnusedCharStore ()V' {
+      0      79
+      1      79
+      2      80
+      3      80
+      4      81
+   }
+}
+
+Lines mapping:
+10 <-> 8
+13 <-> 9
+15 <-> 10
+19 <-> 13
+20 <-> 15
+23 <-> 16
+26 <-> 22
+29 <-> 25
+30 <-> 26
+33 <-> 28
+34 <-> 29
+36 <-> 30
+37 <-> 31
+39 <-> 33
+43 <-> 36
+44 <-> 37
+46 <-> 38
+47 <-> 39
+50 <-> 42
+52 <-> 48
+53 <-> 49
+56 <-> 52
+60 <-> 54
+61 <-> 55
+62 <-> 56
+66 <-> 59
+67 <-> 60
+69 <-> 61
+71 <-> 63
+72 <-> 65
+74 <-> 77
+77 <-> 80
+78 <-> 81
+79 <-> 82
+Not mapped:
+21
+24
+59

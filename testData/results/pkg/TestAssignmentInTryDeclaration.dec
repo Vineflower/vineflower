@@ -1,0 +1,129 @@
+package pkg;
+
+import java.util.Scanner;
+
+public class TestAssignmentInTryDeclaration {
+   public void testTryFinally() {
+      String f = "hi";// 12
+      float fx = 0.0F;// 14
+
+      try {
+         var6 = fx % 1.0F;// 16
+      } finally {
+         System.out.println("Bye");// 18
+      }
+
+      System.out.println(var6);// 20
+   }// 21
+
+   public void testTryWithResources() {
+      int x = 0;// 25
+      System.out.println("hi");// 26
+      Scanner scanner = new Scanner("abc");// 27
+
+      try {
+         var7 = 1;// 28
+      } catch (Throwable var6) {
+         try {
+            scanner.close();
+         } catch (Throwable var5) {
+            var6.addSuppressed(var5);
+         }
+
+         throw var6;
+      }
+
+      scanner.close();// 29
+      System.out.println(var7);// 30
+   }// 31
+}
+
+class 'pkg/TestAssignmentInTryDeclaration' {
+   method 'testTryFinally ()V' {
+      0      6
+      1      6
+      2      6
+      3      7
+      4      7
+      5      10
+      6      10
+      7      10
+      8      10
+      15      12
+      16      12
+      17      12
+      18      12
+      19      12
+      1a      12
+      1b      12
+      1c      12
+      1f      15
+      20      15
+      21      15
+      22      15
+      23      15
+      24      15
+      25      15
+      26      16
+   }
+
+   method 'testTryWithResources ()V' {
+      0      19
+      1      19
+      2      20
+      3      20
+      4      20
+      5      20
+      6      20
+      7      20
+      8      20
+      9      20
+      e      21
+      f      21
+      13      21
+      14      24
+      15      24
+      16      35
+      17      35
+      18      35
+      19      35
+      1e      27
+      1f      27
+      20      27
+      21      27
+      25      28
+      27      29
+      28      29
+      29      29
+      2a      29
+      2b      29
+      2c      29
+      2d      32
+      2e      32
+      2f      36
+      30      36
+      31      36
+      32      36
+      33      36
+      34      36
+      35      36
+      36      37
+   }
+}
+
+Lines mapping:
+12 <-> 7
+14 <-> 8
+16 <-> 11
+18 <-> 13
+20 <-> 16
+21 <-> 17
+25 <-> 20
+26 <-> 21
+27 <-> 22
+28 <-> 25
+29 <-> 36
+30 <-> 37
+31 <-> 38
+Not mapped:
+19

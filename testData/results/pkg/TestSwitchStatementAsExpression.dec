@@ -1,0 +1,250 @@
+package pkg;
+
+public class TestSwitchStatementAsExpression {
+   public void testCompoundAssignment() {
+      int x = 1;// 8
+      synchronized (this) {// 9
+         x = switch (0) {// 10
+            case 2 -> 3;// 14
+         };
+         x--;// 16
+      }
+
+      System.out.println("Bye");// 18
+   }// 19
+
+   public void testDecrement() {
+      int x = 0;// 22
+      synchronized (this) {// 23
+         String var3 = switch (10000) {// 24
+            case 2 -> {
+            }
+            default -> "";// 26
+         };
+         x--;// 28
+      }
+
+      System.out.println("Bye");// 31
+   }// 32
+
+   public void testInCatch() {
+      int i = 0;// 35
+
+      try {
+         System.out.println("Hi");// 37
+      } catch (Exception e) {// 38
+         i = switch (0) {// 39
+            case 1 -> i + 0;// 41
+         };
+         System.out.println(e);// 44
+      }
+   }// 46
+
+   public void testPatternSwitch() {
+      float var1 = switch (new Object()) {// 50
+         case Character c -> {// 51
+         }
+         default -> 35.88F;// 54
+      };
+   }// 56
+}
+
+class 'pkg/TestSwitchStatementAsExpression' {
+   method 'testCompoundAssignment ()V' {
+      0      4
+      1      4
+      2      5
+      5      5
+      6      6
+      7      6
+      8      6
+      9      6
+      a      6
+      b      6
+      c      6
+      d      6
+      e      6
+      f      6
+      10      6
+      11      6
+      12      6
+      13      6
+      14      6
+      15      6
+      16      6
+      17      6
+      18      6
+      19      6
+      1a      6
+      1b      6
+      1c      6
+      1d      6
+      1e      6
+      1f      6
+      24      7
+      27      9
+      28      9
+      29      9
+      34      12
+      35      12
+      36      12
+      37      12
+      38      12
+      39      12
+      3a      12
+      3b      12
+      3c      13
+   }
+
+   method 'testDecrement ()V' {
+      0      16
+      1      16
+      2      17
+      5      17
+      6      18
+      7      18
+      8      18
+      9      18
+      a      18
+      b      18
+      c      18
+      d      18
+      e      18
+      f      18
+      10      18
+      11      18
+      12      18
+      13      18
+      14      18
+      15      18
+      16      18
+      17      18
+      18      18
+      19      18
+      1a      18
+      1b      18
+      1c      21
+      1d      21
+      1f      23
+      20      23
+      21      23
+      2e      26
+      2f      26
+      30      26
+      31      26
+      32      26
+      33      26
+      34      26
+      35      26
+      36      27
+   }
+
+   method 'testInCatch ()V' {
+      0      30
+      1      30
+      2      33
+      3      33
+      4      33
+      5      33
+      6      33
+      7      33
+      8      33
+      9      33
+      d      34
+      e      35
+      f      35
+      10      35
+      11      35
+      12      35
+      13      35
+      14      35
+      15      35
+      16      35
+      17      35
+      18      35
+      19      35
+      1a      35
+      1b      35
+      1c      35
+      1d      35
+      1e      35
+      1f      35
+      20      35
+      21      35
+      22      35
+      23      35
+      24      35
+      25      35
+      26      35
+      27      35
+      28      36
+      29      36
+      2a      36
+      2b      38
+      2c      38
+      2d      38
+      2e      38
+      2f      38
+      30      38
+      31      38
+      32      40
+   }
+
+   method 'testPatternSwitch ()V' {
+      16      43
+      17      43
+      18      43
+      19      43
+      1a      43
+      1b      43
+      1c      43
+      1d      43
+      1e      43
+      1f      43
+      20      43
+      21      43
+      22      43
+      23      43
+      24      43
+      25      43
+      26      43
+      27      43
+      2c      44
+      2d      44
+      31      46
+      32      46
+      34      48
+   }
+}
+
+Lines mapping:
+8 <-> 5
+9 <-> 6
+10 <-> 7
+14 <-> 8
+16 <-> 10
+18 <-> 13
+19 <-> 14
+22 <-> 17
+23 <-> 18
+24 <-> 19
+26 <-> 22
+28 <-> 24
+31 <-> 27
+32 <-> 28
+35 <-> 31
+37 <-> 34
+38 <-> 35
+39 <-> 36
+41 <-> 37
+44 <-> 39
+46 <-> 41
+50 <-> 44
+51 <-> 45
+54 <-> 47
+56 <-> 49
+Not mapped:
+12
+17
+30
+45
