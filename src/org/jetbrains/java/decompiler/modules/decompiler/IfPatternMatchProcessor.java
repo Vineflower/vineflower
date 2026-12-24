@@ -374,22 +374,21 @@ public final class IfPatternMatchProcessor {
         catchSt.getCatchEntries().get(0).var().getVarType().value.equals("java/lang/Throwable")) {
         // Check catch for "throw new MatchException"
         VarExprent foundVar = null;
-
-
-        if (isStatementMatchThrow(catchSt.getCatchEntries().get(0).stat()) &&
+        if (isStatementMatchThrow(catchSt.getCatchEntries().get(0).stat())) {
           // Now make sure the inside of the try is ok
-          catchSt.tryStat() instanceof BasicBlockStatement inner &&
-          // var<x> = var10000.<comp>()
-          inner.getExprents().size() == 1 &&
-          inner.getExprents().get(0) instanceof AssignmentExprent assign &&
-          // Make sure the invocation matches the record component
-          assign.getLeft() instanceof VarExprent var &&
-          var.isStack() &&
-          assign.getRight() instanceof InvocationExprent invok &&
-          invok.getClassname().equals(type.value) &&
-          invok.getName().equals(c.getName())) {
-          // Found one!
-          foundVar = var;
+          Statement inner = catchSt.tryStat();
+          if (inner instanceof BasicBlockStatement) {
+            // var<x> = var10000.<comp>()
+            if (inner.getExprents().size() == 1 && inner.getExprents().get(0) instanceof AssignmentExprent assign) {
+              // Make sure the invocation matches the record component
+              if (assign.getLeft() instanceof VarExprent var && var.isStack() && assign.getRight() instanceof InvocationExprent invok && invok.getClassname().equals(type.value)) {
+                if (invok.getName().equals(c.getName())) {
+                  // Found one!
+                  foundVar = var;
+                }
+              }
+            }
+          }
         }
 
         if (foundVar == null) {
