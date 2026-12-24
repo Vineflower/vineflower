@@ -906,7 +906,7 @@ public class SingleClassesTest extends SingleClassesTestBase {
     register(JAVA_21, "TestPatternSwitchBreakMerged");
     // TODO: case null is moved so that a case falls through into a pattern
     register(JAVA_21, "TestPatternSwitchNullReordered");
-    // TODO: break in the finally becomes <unknown>
+    // TODO: break in the finally becomes <unknown>; output is inconsistent between runs (see _1.dec)
     register(JAVA_8, "TestBreakInFinallyInSwitch");
     // TODO: unused concat is left as invalid
     register(JAVA_11, "TestUnusedTernaryConcat");
