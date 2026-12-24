@@ -903,6 +903,7 @@ public class SingleClassesTest extends SingleClassesTestBase {
     register(JAVA_8, "TestAnonymousSignature");
     register(JAVA_16, "TestTryWithResourcesJ16");
     register(JAVA_16, "TestTryWithResourcesCatchJ16");
+    register(JAVA_16, "TestTryWithResourcesInCatchJ16");
     register(JAVA_16, "TestTryWithResourcesMultiJ16");
     register(JAVA_16, "TestTryWithResourcesFinallyJ16");
     register(JAVA_16, "TestTryWithResourcesCatchFinallyJ16");
