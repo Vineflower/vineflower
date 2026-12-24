@@ -244,6 +244,10 @@ public final class ValidationHelper {
   }
 
   public static void validateCatchStatement(CatchStatement catchStat) {
+    if (!VALIDATE) {
+      return;
+    }
+
     if (catchStat.getStats().isEmpty()) {
       throw new IllegalStateException("CatchStatement without any statements");
     } else if (catchStat.getCatchEntries().isEmpty() && catchStat.getResources().isEmpty()) {

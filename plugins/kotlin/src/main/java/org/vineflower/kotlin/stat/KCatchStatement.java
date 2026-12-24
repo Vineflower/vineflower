@@ -18,6 +18,7 @@ public class KCatchStatement extends CatchStatement {
   public KCatchStatement(CatchStatement statement) {
     super();
     getCatchEntries().addAll(statement.getCatchEntries());
+    getResources().addAll(statement.getResources());
 
     stats.addAllWithKey(statement.getStats(), statement.getStats().getLstKeys());
     parent = statement.getParent();

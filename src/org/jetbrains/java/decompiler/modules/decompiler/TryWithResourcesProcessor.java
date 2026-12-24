@@ -123,7 +123,8 @@ public final class TryWithResourcesProcessor {
     if (inner instanceof SequenceStatement seqStat) {
       // If the catch statement contains a simple try catch, then it's a nonnull resource
       if (seqStat.getFirst() instanceof CatchStatement innerTry) {
-        if (innerTry.getStats().isEmpty()) {  // FIXME: I think this wants to check if there is at least one catch?
+        // Already converted to try-with-resources, so its catch is gone
+        if (innerTry.getCatchEntries().isEmpty()) {
           return false;
         }
 
@@ -163,7 +164,7 @@ public final class TryWithResourcesProcessor {
 
             // Process try catch inside of if statement
             if (ifStat.getIfstat() instanceof CatchStatement innerTry &&
-              !innerTry.getStats().isEmpty()) { // FIXME: I think this wants to check if there is at least one catch?
+              !innerTry.getCatchEntries().isEmpty()) {
               CatchStatement.CatchEntry innerEntry = innerTry.getCatchEntries().get(0);
               if (!innerEntry.var().getVarType().value.equals("java/lang/Throwable")) {
                 return false;
