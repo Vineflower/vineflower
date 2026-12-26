@@ -4,12 +4,16 @@ import org.jetbrains.java.decompiler.main.decompiler.ConsoleDecompiler;
 import org.jetbrains.java.decompiler.main.extern.IFernflowerPreferences;
 import org.jetbrains.java.decompiler.util.TextBuffer;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 import static org.jetbrains.java.decompiler.DecompilerTestFixture.assertFilesEqual;
 
@@ -96,6 +100,26 @@ public class CommandLineTest {
     TextBuffer.checkLeaks();
 
     assertFilesEqual(fixture.getTestDataDir().resolve("bulk"), fixture.getTempDir().resolve("bulk_out"));
+  }
+
+  @Test
+  public void testClassFileToJar() {
+    String out = fixture.getTempDir().resolve("single_out.jar").toAbsolutePath().toString();
+    String in = fixture.getTestDataDir().resolve("classes/bulk/pkg/Main.class").toAbsolutePath().toString();
+    ConsoleDecompiler.main(new String[]{in, out});
+
+    TextBuffer.checkLeaks();
+
+    // A raw .class input must be written into the archive target instead of failing with
+    // an NPE in SingleFileSaver.saveClassFile (issue #647)
+    try (ZipFile zip = new ZipFile(out)) {
+      ZipEntry entry = zip.getEntry("Main.java");
+      Assertions.assertNotNull(entry, "Main.java missing from " + out);
+      String content = new String(zip.getInputStream(entry).readAllBytes(), StandardCharsets.UTF_8);
+      Assertions.assertTrue(content.contains("class Main"), content);
+    } catch (IOException e) {
+      throw new AssertionError("Cannot read " + out, e);
+    }
   }
 
   // External debug testing

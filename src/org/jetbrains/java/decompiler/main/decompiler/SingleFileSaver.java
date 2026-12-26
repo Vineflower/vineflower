@@ -43,6 +43,7 @@ public class SingleFileSaver implements IResultSaver, AutoCloseable {
       return;
 
     try {
+      ensureOutput();
       output.putNextEntry(new ZipEntry(entryName));
       InterpreterUtil.copyStream(new FileInputStream(source), output);
     } catch (IOException ex) {
@@ -57,6 +58,7 @@ public class SingleFileSaver implements IResultSaver, AutoCloseable {
       return;
 
     try {
+      ensureOutput();
       output.putNextEntry(new ZipEntry(entryName));
 
       if (content != null) {
@@ -65,6 +67,14 @@ public class SingleFileSaver implements IResultSaver, AutoCloseable {
     } catch (IOException ex) {
       String message = "Cannot write entry " + entryName + " to " + target;
       DecompilerContext.getLogger().writeMessage(message, ex);
+    }
+  }
+
+  // A single input file (e.g. a raw .class decompiled into a .jar target) never goes through
+  // createArchive(), so open the target archive here on first use instead of failing with an NPE.
+  private void ensureOutput() throws IOException {
+    if (output == null) {
+      output = new ZipOutputStream(new FileOutputStream(target));
     }
   }
 
@@ -160,6 +170,17 @@ public class SingleFileSaver implements IResultSaver, AutoCloseable {
 
   @Override
   public void close() throws IOException {
-    this.openZips.close();
+    try {
+      // Closes an archive that was opened lazily by ensureOutput() and never closed
+      // via closeArchive() (single-file input).
+      if (this.output != null) {
+        output.close();
+        entries.clear();
+        output = null;
+      }
+    }
+    finally {
+      this.openZips.close();
+    }
   }
 }
