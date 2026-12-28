@@ -31,7 +31,7 @@ For IDE use, the [Vineflower Intellij IDEA plugin](https://plugins.jetbrains.com
 Please report any issues to the [Issues tab!](https://github.com/Vineflower/vineflower/issues)
 
 ### Building
-Vineflower can be built simply with `./gradlew build`.
+Vineflower can be built simply with `./gradlew shadowJar`.
 
 ### Support
 For support or questions, please join one of the listed [social platforms](https://vineflower.org/socials/).
