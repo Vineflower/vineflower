@@ -2,31 +2,31 @@ package pkg;
 
 public class TestPatternSwitchBreakMerged {
    public void testStringSwitchAfter() {
-      Object o = null;// 6
-      switch (o) {// 7
-         case Float f:// 8
-            switch (o) {// 9
-               case Character c:// 10
-               case Byte b:// 12
-                  return;// 13
+      Object o = null;// 5
+      switch (o) {// 6
+         case Float f:// 7
+            switch (o) {// 8
+               case Character c:// 9
+               case Byte b:// 11
+                  return;// 12
                default:
-                  switch ("default") {// 16
+                  switch ("default") {// 15
                      case "a":
                   }
             }
          default:
       }
-   }// 21
+   }// 20
 
    public void testLoopAfter() {
-      switch (new Object()) {// 24
-         case Float f:// 25
-            switch (new Object()) {// 26
-               case Byte b:// 27
-               case Long l:// 29
-                  return;// 30
+      switch (new Object()) {// 23
+         case Float f:// 24
+            switch (new Object()) {// 25
+               case Byte b:// 26
+               case Long l:// 28
+                  return;// 29
                default:
-                  float g = 126.84F;// 33
+                  float g = 126.84F;// 32
 
                   while (true) {
                      g /= 99.4F;
@@ -34,7 +34,7 @@ public class TestPatternSwitchBreakMerged {
             }
          default:
       }
-   }// 37
+   }// 36
 }
 
 class 'pkg/TestPatternSwitchBreakMerged' {
@@ -181,20 +181,20 @@ class 'pkg/TestPatternSwitchBreakMerged' {
 }
 
 Lines mapping:
-6 <-> 5
-7 <-> 6
-8 <-> 7
-9 <-> 8
-10 <-> 9
-12 <-> 10
-13 <-> 11
-16 <-> 13
-21 <-> 19
-24 <-> 22
-25 <-> 23
-26 <-> 24
-27 <-> 25
-29 <-> 26
-30 <-> 27
-33 <-> 29
-37 <-> 37
+5 <-> 5
+6 <-> 6
+7 <-> 7
+8 <-> 8
+9 <-> 9
+11 <-> 10
+12 <-> 11
+15 <-> 13
+20 <-> 19
+23 <-> 22
+24 <-> 23
+25 <-> 24
+26 <-> 25
+28 <-> 26
+29 <-> 27
+32 <-> 29
+36 <-> 37

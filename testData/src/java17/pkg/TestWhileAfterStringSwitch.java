@@ -2,7 +2,6 @@ package pkg;
 
 import java.util.Random;
 
-// Found by fuzzing.
 public class TestWhileAfterStringSwitch {
   // minimized?
   public void test(Random rng, Object x) {

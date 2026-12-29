@@ -2,13 +2,13 @@ package pkg;
 
 public class TestPatternInstanceofInitializerBeforeLoop {
    public void test() {
-      Object o = null;// 6
+      Object o = null;// 5
 
       Long l;
-      for (float f = o instanceof l ? 0.0F : 0.0F; f <= 10.0F; f += 2.0F) {// 8 9 10
-         System.out.println();// 12
+      for (float f = o instanceof l ? 0.0F : 0.0F; f <= 10.0F; f += 2.0F) {// 7 8 9
+         System.out.println();// 11
       }
-   }// 14
+   }// 13
 }
 
 class 'pkg/TestPatternInstanceofInitializerBeforeLoop' {
@@ -43,9 +43,9 @@ class 'pkg/TestPatternInstanceofInitializerBeforeLoop' {
 }
 
 Lines mapping:
-6 <-> 5
+5 <-> 5
+7 <-> 8
 8 <-> 8
 9 <-> 8
-10 <-> 8
-12 <-> 9
-14 <-> 11
+11 <-> 9
+13 <-> 11

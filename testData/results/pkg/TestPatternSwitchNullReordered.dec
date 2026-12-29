@@ -2,24 +2,24 @@ package pkg;
 
 public class TestPatternSwitchNullReordered {
    public void test() {
-      switch (0) {// 6
+      switch (0) {// 5
          case 1:
-            switch (new Object()) {// 8
+            switch (new Object()) {// 7
                case null:
                   label15: {
-                     int x = 0;// 12
+                     int x = 0;// 11
 
                      while (x < 10) {
                         x++;
                      }
                      break label15;
                   }
-               case Integer i:// 9
+               case Integer i:// 8
                   break;
                default:
             }
       }
-   }// 16
+   }// 15
 }
 
 class 'pkg/TestPatternSwitchNullReordered' {
@@ -91,8 +91,8 @@ class 'pkg/TestPatternSwitchNullReordered' {
 }
 
 Lines mapping:
-6 <-> 5
-8 <-> 7
-9 <-> 17
-12 <-> 10
-16 <-> 22
+5 <-> 5
+7 <-> 7
+8 <-> 17
+11 <-> 10
+15 <-> 22

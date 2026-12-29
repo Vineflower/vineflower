@@ -4,14 +4,14 @@ import java.util.Random;
 
 public class TestConstantTernaryInLoopCondition {
    public void testOrCondition(Random rnd) {
-      while (0L == -2L) {// 8
+      while (0L == -2L) {// 7
       }
-   }// 10
+   }// 9
 
    public void testConstantCondition(Random rnd) {
-      while (0 >= 10879) {// 13
+      while (0 >= 10879) {// 12
       }
-   }// 15
+   }// 14
 }
 
 class 'pkg/TestConstantTernaryInLoopCondition' {
@@ -37,7 +37,7 @@ class 'pkg/TestConstantTernaryInLoopCondition' {
 }
 
 Lines mapping:
-8 <-> 7
-10 <-> 9
-13 <-> 12
-15 <-> 14
+7 <-> 7
+9 <-> 9
+12 <-> 12
+14 <-> 14

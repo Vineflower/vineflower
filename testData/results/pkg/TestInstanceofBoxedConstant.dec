@@ -2,44 +2,44 @@ package pkg;
 
 public class TestInstanceofBoxedConstant {
    public void testIfConst() {
-      if (0 instanceof Long l) {// 7
-         System.out.println("Integer == Long");// 8
+      if (0 instanceof Long l) {// 6
+         System.out.println("Integer == Long");// 7
       }
-   }// 10
+   }// 9
 
    public void testLoopConst() {
-      while (0.0F instanceof Long) {// 13
-         System.out.println("Float == Long");// 14
+      while (0.0F instanceof Long) {// 12
+         System.out.println("Float == Long");// 13
       }
-   }// 16
+   }// 15
 
    public void testAssignConst() {
-      if (0L instanceof Integer i) {// 19
+      if (0L instanceof Integer i) {// 18
          boolean b = true;
       } else {
          boolean b = false;
       }
-   }// 20
+   }// 19
 
    public void testIf(int x) {
-      if (x instanceof Long l) {// 23
-         System.out.println("Integer == Long");// 24
+      if (x instanceof Long l) {// 22
+         System.out.println("Integer == Long");// 23
       }
-   }// 26
+   }// 25
 
    public void testLoop(float x) {
-      while (x instanceof Long) {// 29
-         System.out.println("Float == Long");// 30
+      while (x instanceof Long) {// 28
+         System.out.println("Float == Long");// 29
       }
-   }// 32
+   }// 31
 
    public void testAssign(long x) {
-      if (x instanceof Integer i) {// 35
+      if (x instanceof Integer i) {// 34
          boolean b = true;
       } else {
          boolean b = false;
       }
-   }// 36
+   }// 35
 }
 
 class 'pkg/TestInstanceofBoxedConstant' {
@@ -164,19 +164,19 @@ class 'pkg/TestInstanceofBoxedConstant' {
 }
 
 Lines mapping:
-7 <-> 5
-8 <-> 6
-10 <-> 8
-13 <-> 11
-14 <-> 12
-16 <-> 14
-19 <-> 17
-20 <-> 22
-23 <-> 25
-24 <-> 26
-26 <-> 28
-29 <-> 31
-30 <-> 32
-32 <-> 34
-35 <-> 37
-36 <-> 42
+6 <-> 5
+7 <-> 6
+9 <-> 8
+12 <-> 11
+13 <-> 12
+15 <-> 14
+18 <-> 17
+19 <-> 22
+22 <-> 25
+23 <-> 26
+25 <-> 28
+28 <-> 31
+29 <-> 32
+31 <-> 34
+34 <-> 37
+35 <-> 42

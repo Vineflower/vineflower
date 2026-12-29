@@ -2,7 +2,6 @@ package pkg;
 
 import java.util.Scanner;
 
-// Found by fuzzing.
 public class TestSwitchStatementAsExpression {
   public void testCompoundAssignment() {
     int x = 1;

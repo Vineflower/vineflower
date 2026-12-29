@@ -1,6 +1,5 @@
 package pkg;
 
-// Found by fuzzing.
 public class TestPatternSwitchBreakMerged {
   public void testStringSwitchAfter() {
     Object o = null;

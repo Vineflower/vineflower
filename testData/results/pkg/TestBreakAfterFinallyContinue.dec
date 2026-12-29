@@ -3,18 +3,18 @@ package pkg;
 public class TestBreakAfterFinallyContinue {
    public void test() {
       while (true) {
-         switch (0) {// 7
+         switch (0) {// 6
             case 1:
                try {
-                  throw new NullPointerException();// 10
-               } catch (NullPointerException var6) {// 11
-               } catch (RuntimeException var7) {// 12
+                  throw new NullPointerException();// 9
+               } catch (NullPointerException var6) {// 10
+               } catch (RuntimeException var7) {// 11
                } finally {
-                  continue;// 14
+                  continue;// 13
                }
                break;
             case 2:
-               System.out.println("b");// 17
+               System.out.println("b");// 16
          }
       }
    }
@@ -66,9 +66,9 @@ class 'pkg/TestBreakAfterFinallyContinue' {
 }
 
 Lines mapping:
-7 <-> 6
-10 <-> 9
-11 <-> 10
-12 <-> 11
-14 <-> 13
-17 <-> 17
+6 <-> 6
+9 <-> 9
+10 <-> 10
+11 <-> 11
+13 <-> 13
+16 <-> 17

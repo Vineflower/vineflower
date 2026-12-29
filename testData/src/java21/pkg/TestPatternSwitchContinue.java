@@ -1,7 +1,6 @@
 package pkg;
 
 
-// Found by fuzzing.
 public class TestPatternSwitchContinue {
   public void testWhile(Object x) {
     while (true) {

@@ -3,19 +3,19 @@ package pkg;
 public class TestLoopInFinally {
    public void testFor(int x) {
       try {
-         System.out.println();// 7
+         System.out.println();// 6
       } finally {
          while (true) {
-            if (x == 20) {// 9
+            if (x == 20) {// 8
                ;
             } else {
-               System.out.println(x > 0 ? "high" : "low");// 10
+               System.out.println(x > 0 ? "high" : "low");// 9
             }
          }
       }
 
-      long l = 0L;// 13
-   }// 14
+      long l = 0L;// 12
+   }// 13
 }
 
 class 'pkg/TestLoopInFinally' {
@@ -53,10 +53,10 @@ class 'pkg/TestLoopInFinally' {
 }
 
 Lines mapping:
-7 <-> 6
-9 <-> 9
-10 <-> 12
-13 <-> 17
-14 <-> 18
+6 <-> 6
+8 <-> 9
+9 <-> 12
+12 <-> 17
+13 <-> 18
 Not mapped:
-12
+11

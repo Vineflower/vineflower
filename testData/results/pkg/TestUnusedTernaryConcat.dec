@@ -4,12 +4,12 @@ import java.util.Random;
 
 public class TestUnusedTernaryConcat {
    public void testConcat(Random rnd) {
-      if (rnd.nextLong() > 0L) {// 8
+      if (rnd.nextLong() > 0L) {// 7
          String s = "";
       } else {
          rnd.nextLong() + "";
       }
-   }// 9
+   }// 8
 }
 
 class 'pkg/TestUnusedTernaryConcat' {
@@ -39,5 +39,5 @@ class 'pkg/TestUnusedTernaryConcat' {
 }
 
 Lines mapping:
-8 <-> 7
-9 <-> 12
+7 <-> 7
+8 <-> 12

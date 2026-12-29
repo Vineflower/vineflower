@@ -2,18 +2,18 @@ package pkg;
 
 public class TestSwitchCaseAssignments {
    public void testFallThrough() {
-      switch (0) {// 10
+      switch (0) {// 9
          case 1:
-            System.out.println();// 12
-            Object o = "hi";// 13
-            switch (o) {// 14
+            System.out.println();// 11
+            Object o = "hi";// 12
+            switch (o) {// 13
             }
          case 2:
-            Object o = "hello";// 18
-            switch (o) {// 19
+            Object o = "hello";// 17
+            switch (o) {// 18
             }
       }
-   }// 23
+   }// 22
 }
 
 class 'pkg/TestSwitchCaseAssignments' {
@@ -85,10 +85,10 @@ class 'pkg/TestSwitchCaseAssignments' {
 }
 
 Lines mapping:
-10 <-> 5
-12 <-> 7
-13 <-> 8
-14 <-> 9
-18 <-> 12
-19 <-> 13
-23 <-> 16
+9 <-> 5
+11 <-> 7
+12 <-> 8
+13 <-> 9
+17 <-> 12
+18 <-> 13
+22 <-> 16

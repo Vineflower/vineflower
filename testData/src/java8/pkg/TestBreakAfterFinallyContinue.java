@@ -1,6 +1,5 @@
 package pkg;
 
-// Found by fuzzing.
 public class TestBreakAfterFinallyContinue {
   public void test() {
     while(true) {

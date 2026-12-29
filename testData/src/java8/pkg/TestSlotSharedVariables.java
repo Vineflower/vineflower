@@ -3,7 +3,7 @@ package pkg;
 import java.lang.annotation.ElementType;
 import java.util.Scanner;
 
-// Locals of different types that javac puts in the same slot. Found by fuzzing.
+// Locals of different types that javac puts in the same slot.
 public class TestSlotSharedVariables {
   public void testNullIntCollision() {
     {

@@ -3,13 +3,13 @@ package pkg;
 public class TestPatternSwitchContinue {
    public void testWhile(Object x) {
       while (true) {
-         switch (x) {// 8
-            case Long l:// 9
-               switch (x) {// 10
+         switch (x) {// 7
+            case Long l:// 8
+               switch (x) {// 9
                   default:
                      break;
                }
-            case Character var5:// 14
+            case Character var5:// 13
                break;
             default:
          }
@@ -67,10 +67,10 @@ class 'pkg/TestPatternSwitchContinue' {
 }
 
 Lines mapping:
-8 <-> 6
-9 <-> 7
-10 <-> 8
-14 <-> 12
+7 <-> 6
+8 <-> 7
+9 <-> 8
+13 <-> 12
 Not mapped:
-12
-15
+11
+14

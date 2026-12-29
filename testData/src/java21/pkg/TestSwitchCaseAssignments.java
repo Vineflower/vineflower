@@ -2,7 +2,6 @@ package pkg;
 
 import java.lang.annotation.ElementType;
 
-// Found by fuzzing.
 public class TestSwitchCaseAssignments {
   // minimized
   public void testFallThrough() {

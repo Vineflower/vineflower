@@ -4,7 +4,6 @@ import java.lang.annotation.ElementType;
 import java.util.Arrays;
 import java.util.Scanner;
 
-// Found by fuzzing.
 public class TestAssignmentInTryDeclaration {
   // minimized
   public void testTryFinally() {

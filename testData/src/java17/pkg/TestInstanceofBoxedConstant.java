@@ -1,7 +1,6 @@
 package pkg;
 
 
-// Found by fuzzing.
 public class TestInstanceofBoxedConstant {
   public void testIfConst() {
     if ((Object) 0 instanceof Long l) {

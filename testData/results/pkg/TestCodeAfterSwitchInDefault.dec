@@ -2,36 +2,36 @@ package pkg;
 
 public class TestCodeAfterSwitchInDefault {
    public void testIntSwitch() {
-      switch (0) {// 7
+      switch (0) {// 6
          case 1:
-            synchronized (this) {// 9
+            synchronized (this) {// 8
                ;
-            }// 10
+            }// 9
 
-            String s = "";// 11
+            String s = "";// 10
          default:
-            String s = "";// 13
-            synchronized (this) {// 14
+            String s = "";// 12
+            synchronized (this) {// 13
                ;
             }
       }
-   }// 16
+   }// 15
 
    public void testPatternSwitch() {
-      switch (new Object()) {// 20
-         case Double d:// 21
-            int x = 0;// 22
-            switch (15) {// 23
+      switch (new Object()) {// 19
+         case Double d:// 20
+            int x = 0;// 21
+            switch (15) {// 22
             }
          default:
             try {
-               System.out.println("Bye");// 29
-            } catch (Exception var5) {// 30
+               System.out.println("Bye");// 28
+            } catch (Exception var5) {// 29
             }
 
-            int x = 0;// 32
+            int x = 0;// 31
       }
-   }// 33
+   }// 32
 }
 
 class 'pkg/TestCodeAfterSwitchInDefault' {
@@ -121,21 +121,21 @@ class 'pkg/TestCodeAfterSwitchInDefault' {
 }
 
 Lines mapping:
-7 <-> 5
-9 <-> 7
-10 <-> 9
-11 <-> 11
-13 <-> 13
-14 <-> 14
-16 <-> 18
-20 <-> 21
-21 <-> 22
-22 <-> 23
-23 <-> 24
-29 <-> 28
-30 <-> 29
-32 <-> 32
-33 <-> 34
+6 <-> 5
+8 <-> 7
+9 <-> 9
+10 <-> 11
+12 <-> 13
+13 <-> 14
+15 <-> 18
+19 <-> 21
+20 <-> 22
+21 <-> 23
+22 <-> 24
+28 <-> 28
+29 <-> 29
+31 <-> 32
+32 <-> 34
 Not mapped:
-15
-31
+14
+30

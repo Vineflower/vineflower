@@ -3,7 +3,6 @@ package pkg;
 import java.util.Random;
 import java.util.Scanner;
 
-// Found by fuzzing.
 public class TestTryWithResourcesReturnFinallyDecrement {
   public void test(Random rnd) {
     long a = 5110615906826326974L, b = 0L;

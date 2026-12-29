@@ -1,6 +1,5 @@
 package pkg;
 
-// Found by fuzzing.
 public class TestPatternInstanceofInitializerBeforeLoop {
   public void test() {
     Object o = null;

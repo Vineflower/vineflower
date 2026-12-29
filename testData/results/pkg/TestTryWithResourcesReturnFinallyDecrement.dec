@@ -5,15 +5,15 @@ import java.util.Scanner;
 
 public class TestTryWithResourcesReturnFinallyDecrement {
    public void test(Random rnd) {
-      long a = 5110615906826326974L;// 9
+      long a = 5110615906826326974L;// 8
       long b = 0L;
 
       try {
-         Scanner scanner = new Scanner("abc");// 10
+         Scanner scanner = new Scanner("abc");// 9
 
          label82: {
             try {
-               if (!rnd.nextBoolean()) {// 11
+               if (!rnd.nextBoolean()) {// 10
                   break label82;
                }
             } catch (Throwable var17) {
@@ -27,29 +27,29 @@ public class TestTryWithResourcesReturnFinallyDecrement {
             }
 
             scanner.close();
-            return;// 12
+            return;// 11
          }
 
-         scanner.close();// 14
+         scanner.close();// 13
       } finally {
-         b--;// 15
+         b--;// 14
       }
 
-      a = 837L;// 17
-      synchronized (this) {// 18
+      a = 837L;// 16
+      synchronized (this) {// 17
          ;
-      }// 19
+      }// 18
 
-      boolean[] arr = new boolean[2];// 20
-   }// 21
+      boolean[] arr = new boolean[2];// 19
+   }// 20
 
    public void testNoVars(Random rnd) {
       try {
-         Scanner scanner = new Scanner("abc");// 25
+         Scanner scanner = new Scanner("abc");// 24
 
          label73: {
             try {
-               if (!rnd.nextBoolean()) {// 26
+               if (!rnd.nextBoolean()) {// 25
                   break label73;
                }
             } catch (Throwable var13) {
@@ -63,19 +63,19 @@ public class TestTryWithResourcesReturnFinallyDecrement {
             }
 
             scanner.close();
-            return;// 27
+            return;// 26
          }
 
-         scanner.close();// 29
+         scanner.close();// 28
       } finally {
-         System.out.println("Hello");// 30
+         System.out.println("Hello");// 29
       }
 
-      System.out.println("Hi");// 32
-      synchronized (this) {// 33
+      System.out.println("Hi");// 31
+      synchronized (this) {// 32
          ;
       }
-   }// 35
+   }// 34
 }
 
 class 'pkg/TestTryWithResourcesReturnFinallyDecrement' {
@@ -197,26 +197,26 @@ class 'pkg/TestTryWithResourcesReturnFinallyDecrement' {
 }
 
 Lines mapping:
-9 <-> 8
-10 <-> 12
-11 <-> 16
-12 <-> 30
-14 <-> 33
-15 <-> 35
-17 <-> 38
-18 <-> 39
-19 <-> 41
-20 <-> 43
-21 <-> 44
-25 <-> 48
-26 <-> 52
-27 <-> 66
-29 <-> 69
-30 <-> 71
-32 <-> 74
-33 <-> 75
-35 <-> 78
+8 <-> 8
+9 <-> 12
+10 <-> 16
+11 <-> 30
+13 <-> 33
+14 <-> 35
+16 <-> 38
+17 <-> 39
+18 <-> 41
+19 <-> 43
+20 <-> 44
+24 <-> 48
+25 <-> 52
+26 <-> 66
+28 <-> 69
+29 <-> 71
+31 <-> 74
+32 <-> 75
+34 <-> 78
 Not mapped:
-16
-31
-34
+15
+30
+33

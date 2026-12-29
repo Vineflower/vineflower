@@ -4,8 +4,8 @@ import java.util.Scanner;
 
 public class TestCodeMovedOutOfScope {
    public void testForEachInTryWithResources() {
-      char c = 'a';// 8
-      String[] arr = new String[2];// 9
+      char c = 'a';// 7
+      String[] arr = new String[2];// 8
 
       try {
          Scanner scanner = new Scanner("abc");
@@ -14,29 +14,29 @@ public class TestCodeMovedOutOfScope {
          try {
             String inner;
             label142: {
-               for (inner : arr) {// 11
-                  switch ("0") {// 12
+               for (inner : arr) {// 10
+                  switch ("0") {// 11
                      case "a":
                         break;
                      case "b":
                         break label142;
                      default:
-                        c++;// 16
+                        c++;// 15
                         break label142;
                   }
                }
 
-               synchronized (this) {// 22
-                  return;// 26
+               synchronized (this) {// 21
+                  return;// 25
                }
             }
 
-            System.out.println(inner);// 18
-         } catch (Throwable var24) {// 10
+            System.out.println(inner);// 17
+         } catch (Throwable var24) {// 9
             var4 = var24;
             throw var24;
          } finally {
-            if (scanner != null) {// 24
+            if (scanner != null) {// 23
                if (var4 != null) {
                   try {
                      scanner.close();
@@ -50,16 +50,16 @@ public class TestCodeMovedOutOfScope {
          }
       } catch (Exception var26) {
       }
-   }// 19
+   }// 18
 
    public void testCatchParameter() {
       label57:
-      switch ("") {// 29
+      switch ("") {// 28
          case "a":
-            throw new ArithmeticException();// 31
+            throw new ArithmeticException();// 30
          case "b":
             try {
-               Scanner scanner = new Scanner("abc");// 33
+               Scanner scanner = new Scanner("abc");// 32
                Object var8 = null;
                if (scanner != null) {
                   if (var8 != null) {
@@ -72,27 +72,27 @@ public class TestCodeMovedOutOfScope {
                      scanner.close();
                   }
                }
-            } catch (Exception e) {// 34
-               switch (10000) {// 35
+            } catch (Exception e) {// 33
+               switch (10000) {// 34
                   case 37:
                      break label57;
                   case 67:
-                     System.out.println(e);// 37
+                     System.out.println(e);// 36
                      break label57;
                   case 485:
-                     return;// 44
+                     return;// 43
                }
             }
          case "d":
-            System.out.println(0.0);// 48
-            return;// 50
+            System.out.println(0.0);// 47
+            return;// 49
          default:
             return;
       }
 
-      switch ("") {// 39
+      switch ("") {// 38
          case "c":
-            System.out.println(e);// 41
+            System.out.println(e);// 40
       }
    }
 }
@@ -362,30 +362,30 @@ class 'pkg/TestCodeMovedOutOfScope' {
 }
 
 Lines mapping:
-8 <-> 7
-9 <-> 8
-10 <-> 35
-11 <-> 17
-12 <-> 18
-16 <-> 24
-18 <-> 34
-19 <-> 53
-22 <-> 29
-24 <-> 39
-26 <-> 30
-29 <-> 57
-31 <-> 59
-33 <-> 62
-34 <-> 75
-35 <-> 76
-37 <-> 80
-39 <-> 93
-41 <-> 95
-44 <-> 83
-48 <-> 87
-50 <-> 88
+7 <-> 7
+8 <-> 8
+9 <-> 35
+10 <-> 17
+11 <-> 18
+15 <-> 24
+17 <-> 34
+18 <-> 53
+21 <-> 29
+23 <-> 39
+25 <-> 30
+28 <-> 57
+30 <-> 59
+32 <-> 62
+33 <-> 75
+34 <-> 76
+36 <-> 80
+38 <-> 93
+40 <-> 95
+43 <-> 83
+47 <-> 87
+49 <-> 88
 Not mapped:
-14
-23
-25
-46
+13
+22
+24
+45

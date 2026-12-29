@@ -3,22 +3,22 @@ package pkg;
 public class TestBreakInFinallyInSwitch {
    // $VF: Could not properly define all variable types!
    public void testTryWithResources() {
-      switch (0) {// 7
+      switch (0) {// 6
          case 1:
             try {
-               System.out.println("Hi");// 10
+               System.out.println("Hi");// 9
                break;
             } finally {
-               if (this != null) {// 12
+               if (this != null) {// 11
                   <unknown> var1;
-                  throw var1;// 15
+                  throw var1;// 14
                }
                break;
             }
          case 2:
-            return;// 17
+            return;// 16
       }
-   }// 19
+   }// 18
 }
 
 class 'pkg/TestBreakInFinallyInSwitch' {
@@ -71,11 +71,11 @@ class 'pkg/TestBreakInFinallyInSwitch' {
 }
 
 Lines mapping:
-7 <-> 6
-10 <-> 9
-12 <-> 12
-15 <-> 14
-17 <-> 19
-19 <-> 21
+6 <-> 6
+9 <-> 9
+11 <-> 12
+14 <-> 14
+16 <-> 19
+18 <-> 21
 Not mapped:
-13
+12

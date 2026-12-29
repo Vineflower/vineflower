@@ -2,51 +2,51 @@ package pkg;
 
 public class TestSwitchStatementAsExpression {
    public void testCompoundAssignment() {
-      int x = 1;// 8
-      synchronized (this) {// 9
-         x = switch (0) {// 10
-            case 2 -> 3;// 14
+      int x = 1;// 7
+      synchronized (this) {// 8
+         x = switch (0) {// 9
+            case 2 -> 3;// 13
          };
-         x--;// 16
+         x--;// 15
       }
 
-      System.out.println("Bye");// 18
-   }// 19
+      System.out.println("Bye");// 17
+   }// 18
 
    public void testDecrement() {
-      int x = 0;// 22
-      synchronized (this) {// 23
-         String var3 = switch (10000) {// 24
+      int x = 0;// 21
+      synchronized (this) {// 22
+         String var3 = switch (10000) {// 23
             case 2 -> {
             }
-            default -> "";// 26
+            default -> "";// 25
          };
-         x--;// 28
+         x--;// 27
       }
 
-      System.out.println("Bye");// 31
-   }// 32
+      System.out.println("Bye");// 30
+   }// 31
 
    public void testInCatch() {
-      int i = 0;// 35
+      int i = 0;// 34
 
       try {
-         System.out.println("Hi");// 37
-      } catch (Exception e) {// 38
-         i = switch (0) {// 39
-            case 1 -> i + 0;// 41
+         System.out.println("Hi");// 36
+      } catch (Exception e) {// 37
+         i = switch (0) {// 38
+            case 1 -> i + 0;// 40
          };
-         System.out.println(e);// 44
+         System.out.println(e);// 43
       }
-   }// 46
+   }// 45
 
    public void testPatternSwitch() {
-      float var1 = switch (new Object()) {// 50
-         case Character c -> {// 51
+      float var1 = switch (new Object()) {// 49
+         case Character c -> {// 50
          }
-         default -> 35.88F;// 54
+         default -> 35.88F;// 53
       };
-   }// 56
+   }// 55
 }
 
 class 'pkg/TestSwitchStatementAsExpression' {
@@ -218,33 +218,33 @@ class 'pkg/TestSwitchStatementAsExpression' {
 }
 
 Lines mapping:
-8 <-> 5
-9 <-> 6
-10 <-> 7
-14 <-> 8
-16 <-> 10
-18 <-> 13
-19 <-> 14
-22 <-> 17
-23 <-> 18
-24 <-> 19
-26 <-> 22
-28 <-> 24
-31 <-> 27
-32 <-> 28
-35 <-> 31
-37 <-> 34
-38 <-> 35
-39 <-> 36
-41 <-> 37
-44 <-> 39
-46 <-> 41
-50 <-> 44
-51 <-> 45
-54 <-> 47
-56 <-> 49
+7 <-> 5
+8 <-> 6
+9 <-> 7
+13 <-> 8
+15 <-> 10
+17 <-> 13
+18 <-> 14
+21 <-> 17
+22 <-> 18
+23 <-> 19
+25 <-> 22
+27 <-> 24
+30 <-> 27
+31 <-> 28
+34 <-> 31
+36 <-> 34
+37 <-> 35
+38 <-> 36
+40 <-> 37
+43 <-> 39
+45 <-> 41
+49 <-> 44
+50 <-> 45
+53 <-> 47
+55 <-> 49
 Not mapped:
-12
-17
-30
-45
+11
+16
+29
+44

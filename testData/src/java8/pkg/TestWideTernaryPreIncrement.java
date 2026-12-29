@@ -1,6 +1,5 @@
 package pkg;
 
-// Found by fuzzing.
 public class TestWideTernaryPreIncrement {
   public void test() {
     long a = 1L;

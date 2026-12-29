@@ -1,6 +1,5 @@
 package pkg;
 
-// Found by fuzzing.
 public class TestCompoundAssignmentInLoopSwitch {
   // minimized
   public void test(int x) {

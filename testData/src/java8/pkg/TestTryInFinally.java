@@ -2,7 +2,6 @@ package pkg;
 
 import java.util.Scanner;
 
-// Found by fuzzing.
 public class TestTryInFinally {
   // minimized
   public void testTryCatchFinally() {

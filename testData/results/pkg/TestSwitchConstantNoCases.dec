@@ -2,9 +2,9 @@ package pkg;
 
 public class TestSwitchConstantNoCases {
    public void test() {
-      switch (false) {// 6
+      switch (false) {// 5
       }
-   }// 9
+   }// 8
 }
 
 class 'pkg/TestSwitchConstantNoCases' {
@@ -26,5 +26,5 @@ class 'pkg/TestSwitchConstantNoCases' {
 }
 
 Lines mapping:
-6 <-> 5
-9 <-> 7
+5 <-> 5
+8 <-> 7

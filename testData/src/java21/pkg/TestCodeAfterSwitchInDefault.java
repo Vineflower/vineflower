@@ -1,6 +1,5 @@
 package pkg;
 
-// Found by fuzzing.
 public class TestCodeAfterSwitchInDefault {
   public void testIntSwitch() {
     String s;

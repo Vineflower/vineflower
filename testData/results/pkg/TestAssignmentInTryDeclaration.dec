@@ -4,25 +4,25 @@ import java.util.Scanner;
 
 public class TestAssignmentInTryDeclaration {
    public void testTryFinally() {
-      String f = "hi";// 12
-      float fx = 0.0F;// 14
+      String f = "hi";// 11
+      float fx = 0.0F;// 13
 
       try {
-         var6 = fx % 1.0F;// 16
+         var6 = fx % 1.0F;// 15
       } finally {
-         System.out.println("Bye");// 18
+         System.out.println("Bye");// 17
       }
 
-      System.out.println(var6);// 20
-   }// 21
+      System.out.println(var6);// 19
+   }// 20
 
    public void testTryWithResources() {
-      int x = 0;// 25
-      System.out.println("hi");// 26
-      Scanner scanner = new Scanner("abc");// 27
+      int x = 0;// 24
+      System.out.println("hi");// 25
+      Scanner scanner = new Scanner("abc");// 26
 
       try {
-         var7 = 1;// 28
+         var7 = 1;// 27
       } catch (Throwable var6) {
          try {
             scanner.close();
@@ -33,9 +33,9 @@ public class TestAssignmentInTryDeclaration {
          throw var6;
       }
 
-      scanner.close();// 29
-      System.out.println(var7);// 30
-   }// 31
+      scanner.close();// 28
+      System.out.println(var7);// 29
+   }// 30
 }
 
 class 'pkg/TestAssignmentInTryDeclaration' {
@@ -112,18 +112,18 @@ class 'pkg/TestAssignmentInTryDeclaration' {
 }
 
 Lines mapping:
-12 <-> 7
-14 <-> 8
-16 <-> 11
-18 <-> 13
-20 <-> 16
-21 <-> 17
-25 <-> 20
-26 <-> 21
-27 <-> 22
-28 <-> 25
-29 <-> 36
-30 <-> 37
-31 <-> 38
+11 <-> 7
+13 <-> 8
+15 <-> 11
+17 <-> 13
+19 <-> 16
+20 <-> 17
+24 <-> 20
+25 <-> 21
+26 <-> 22
+27 <-> 25
+28 <-> 36
+29 <-> 37
+30 <-> 38
 Not mapped:
-19
+18
