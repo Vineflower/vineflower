@@ -1,0 +1,38 @@
+package pkg;
+
+public class TestUnusedChainedAssignment {
+   public void testConcat(String s) {
+      s + "0";// 7
+   }// 8
+
+   public void testLambda() {
+      () -> 0;// 12
+   }// 13
+}
+
+class 'pkg/TestUnusedChainedAssignment' {
+   method 'testConcat (Ljava/lang/String;)V' {
+      0      4
+      1      4
+      2      4
+      3      4
+      4      4
+      5      4
+      9      5
+   }
+
+   method 'lambda$testLambda$0 ()I' {
+      0      8
+      1      8
+   }
+
+   method 'testLambda ()V' {
+      8      9
+   }
+}
+
+Lines mapping:
+7 <-> 5
+8 <-> 6
+12 <-> 9
+13 <-> 10

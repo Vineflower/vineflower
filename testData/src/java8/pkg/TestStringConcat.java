@@ -45,4 +45,8 @@ public class TestStringConcat {
   public void testBoolean(String str) {
     System.out.println(str + true);
   }
+
+  public void testCharTernary(String str, boolean b) {
+    System.out.println(str + (b ? 'a' : 'p'));
+  }
 }

@@ -1,0 +1,168 @@
+package pkg;
+
+public class TestTernaryInSwitchCase {
+   public void testBoolean(int i, boolean a, boolean b, boolean c) {
+      switch (i) {// 5
+         case 1:
+         default:
+            System.out.println("after");// 12
+            return;// 13
+         case 2:
+            label17:
+            if (a && b ? c : i > 5) {// 7
+               return;// 8
+            }
+      }
+   }
+
+   public void testPattern(int i, Object o, boolean a, boolean b) {
+      switch (i) {// 16
+         case 1:
+         default:
+            System.out.println("after");// 23
+            return;// 24
+         case 2:
+            label17:
+            if (o instanceof Long l && a ? b : i > 5) {// 18
+               return;// 19
+            }
+      }
+   }
+}
+
+class 'pkg/TestTernaryInSwitchCase' {
+   method 'testBoolean (IZZZ)V' {
+      0      4
+      1      4
+      2      4
+      3      4
+      4      4
+      5      4
+      6      4
+      7      4
+      8      4
+      9      4
+      a      4
+      b      4
+      c      4
+      d      4
+      e      4
+      f      4
+      10      4
+      11      4
+      12      4
+      13      4
+      14      4
+      15      4
+      16      4
+      17      4
+      18      4
+      19      4
+      1a      4
+      1b      4
+      1c      11
+      1d      11
+      1e      11
+      1f      11
+      20      11
+      21      11
+      22      11
+      23      11
+      24      11
+      25      11
+      26      11
+      27      11
+      28      11
+      2c      11
+      2d      11
+      2e      11
+      2f      11
+      30      11
+      31      12
+      32      7
+      33      7
+      34      7
+      35      7
+      36      7
+      37      7
+      38      7
+      39      7
+      3a      8
+   }
+
+   method 'testPattern (ILjava/lang/Object;ZZ)V' {
+      0      18
+      1      18
+      2      18
+      3      18
+      4      18
+      5      18
+      6      18
+      7      18
+      8      18
+      9      18
+      a      18
+      b      18
+      c      18
+      d      18
+      e      18
+      f      18
+      10      18
+      11      18
+      12      18
+      13      18
+      14      18
+      15      18
+      16      18
+      17      18
+      18      18
+      19      18
+      1a      18
+      1b      18
+      1c      25
+      21      25
+      22      25
+      23      25
+      24      25
+      25      25
+      26      25
+      2c      25
+      2d      25
+      2e      25
+      2f      25
+      30      25
+      31      25
+      32      25
+      33      25
+      34      25
+      35      25
+      36      25
+      3a      25
+      3b      25
+      3c      25
+      3d      25
+      3e      25
+      3f      26
+      40      21
+      41      21
+      42      21
+      43      21
+      44      21
+      45      21
+      46      21
+      47      21
+      48      22
+   }
+}
+
+Lines mapping:
+5 <-> 5
+7 <-> 12
+8 <-> 13
+12 <-> 8
+13 <-> 9
+16 <-> 19
+18 <-> 26
+19 <-> 27
+23 <-> 22
+24 <-> 23

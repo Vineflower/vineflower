@@ -40,6 +40,18 @@ public class TestInstanceofBoxedConstant {
          boolean b = false;
       }
    }// 35
+
+   public void testLocalConst() {
+      if (0 instanceof Float f) {// 38 39
+         System.out.println(f);// 40
+      }
+   }// 42
+
+   public void testLocalNew() {
+      if (new StringBuilder() instanceof Integer i) {// 46
+         System.out.println(i);// 47
+      }
+   }// 49
 }
 
 class 'pkg/TestInstanceofBoxedConstant' {
@@ -161,6 +173,46 @@ class 'pkg/TestInstanceofBoxedConstant' {
       19      39
       1b      41
    }
+
+   method 'testLocalConst ()V' {
+      0      44
+      1      44
+      2      44
+      3      44
+      6      44
+      7      44
+      8      44
+      9      44
+      a      44
+      b      44
+      10      44
+      11      45
+      12      45
+      13      45
+      14      45
+      15      45
+      16      45
+      17      45
+      18      47
+   }
+
+   method 'testLocalNew ()V' {
+      9      50
+      a      50
+      b      50
+      c      50
+      d      50
+      e      50
+      13      50
+      14      51
+      15      51
+      16      51
+      17      51
+      18      51
+      19      51
+      1a      51
+      1b      53
+   }
 }
 
 Lines mapping:
@@ -180,3 +232,12 @@ Lines mapping:
 31 <-> 34
 34 <-> 37
 35 <-> 42
+38 <-> 45
+39 <-> 45
+40 <-> 46
+42 <-> 48
+46 <-> 51
+47 <-> 52
+49 <-> 54
+Not mapped:
+45

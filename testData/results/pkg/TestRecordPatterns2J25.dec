@@ -1,0 +1,149 @@
+package pkg;
+
+import java.lang.runtime.SwitchBootstraps;
+
+public class TestRecordPatterns2J25 {
+   public void test(Object o) {
+      Object var2 = o;// 7
+      byte var3 = 0;
+
+      while (true) {
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",TestRecordPatterns2J25.R>(var2, var3)) {
+            case 0:
+               TestRecordPatterns2J25.R var4 = (TestRecordPatterns2J25.R)var2;
+               TestRecordPatterns2J25.R var10000 = var4;
+
+               try {
+                  var12 = var10000.a();
+               } catch (Throwable var10) {// 8
+                  throw new MatchException(var10.toString(), var10);
+               }
+
+               int var7 = var12;
+               if (false) {
+                  var3 = 1;
+                  break;
+               } else {
+                  int a = var7;
+                  var10000 = var4;
+
+                  try {
+                     var14 = var10000.b();
+                  } catch (Throwable var9) {
+                     throw new MatchException(var9.toString(), var9);
+                  }
+
+                  String var11 = var14;
+                  String b = var11;
+                  System.out.println(a + b);
+                  return;// 12
+               }
+            default:
+               return;
+         }
+      }
+   }
+
+   record R(int a, String b) {
+   }
+}
+
+class 'pkg/TestRecordPatterns2J25' {
+   method 'test (Ljava/lang/Object;)V' {
+      0      6
+      6      6
+      7      7
+      8      7
+      9      10
+      a      10
+      b      10
+      c      10
+      d      10
+      e      10
+      f      10
+      10      10
+      11      10
+      12      10
+      13      10
+      14      10
+      15      10
+      16      10
+      17      10
+      18      10
+      19      10
+      1a      10
+      1b      10
+      1c      10
+      1d      10
+      1e      10
+      1f      10
+      20      10
+      21      10
+      22      10
+      23      10
+      24      12
+      25      12
+      26      12
+      27      12
+      28      12
+      29      12
+      2a      13
+      2b      13
+      2c      16
+      2d      16
+      2e      16
+      2f      21
+      30      21
+      36      22
+      37      22
+      38      22
+      39      26
+      3a      26
+      3b      26
+      3c      26
+      3d      27
+      3e      27
+      3f      30
+      40      30
+      41      30
+      42      35
+      43      35
+      44      36
+      45      36
+      46      36
+      47      36
+      4b      23
+      4c      23
+      4d      24
+      50      37
+      51      37
+      52      37
+      53      37
+      54      37
+      55      37
+      56      37
+      57      37
+      58      37
+      59      37
+      5a      37
+      5b      37
+      5c      37
+      5d      37
+      5e      37
+      68      17
+      6d      18
+      6e      18
+      6f      18
+      70      18
+      71      18
+      75      18
+      76      38
+   }
+}
+
+Lines mapping:
+7 <-> 7
+8 <-> 18
+12 <-> 39
+Not mapped:
+10

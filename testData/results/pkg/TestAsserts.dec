@@ -1,387 +1,526 @@
 package pkg;
 
+import java.util.function.BooleanSupplier;
+
 public class TestAsserts {
    public static int foo() {
-      int i = 1;// 21
-      assert i > 1;// 22
-      assert i > 1 && i < 5;// 23
-      return 1;// 24
+      int i = 1;// 23
+      assert i > 1;// 24
+      assert i > 1 && i < 5;// 25
+      return 1;// 26
    }
 
    public void test1(int x) {
-      System.out.println("a");// 28
-      assert x > 5;// 29
-      if (x == 7) {// 30
-         System.out.println("b");// 31
+      System.out.println("a");// 30
+      assert x > 5;// 31
+      if (x == 7) {// 32
+         System.out.println("b");// 33
       }
 
-      System.out.println("c");// 34
-   }// 35
+      System.out.println("c");// 36
+   }// 37
 
    public void test2(int x) {
-      System.out.println("a");// 38
-      if (x == 7) {// 39
-         System.out.println("b");// 40
+      System.out.println("a");// 40
+      if (x == 7) {// 41
+         System.out.println("b");// 42
       }
 
-      assert x > 5;// 42
-      System.out.println("c");// 45
-   }// 46
+      assert x > 5;// 44
+      System.out.println("c");// 47
+   }// 48
 
    public void test5(int x) {
-      System.out.println("a");// 63
-      if (x == 7) {// 64
-         System.out.println("b");// 65
+      System.out.println("a");// 65
+      if (x == 7) {// 66
+         System.out.println("b");// 67
       }
 
       assert false;
-      System.out.println("c");// 70
-   }// 71
+      System.out.println("c");// 72
+   }// 73
 
    public void test6(int x) {
-      System.out.println("a");// 74
-      if (x > 7) {// 75
-         assert x > 10;// 76
-         System.out.println("c");// 77
+      System.out.println("a");// 76
+      if (x > 7) {// 77
+         assert x > 10;// 78
+         System.out.println("c");// 79
       }
 
-      System.out.println("c");// 80
-   }// 81
+      System.out.println("c");// 82
+   }// 83
 
    public void test7(int x) {
-      System.out.println("a");// 84
-      if (x > 7) {// 85
-         assert x > 10;// 86
+      System.out.println("a");// 86
+      if (x > 7) {// 87
+         assert x > 10;// 88
       }
 
-      System.out.println("c");// 89
-   }// 90
+      System.out.println("c");// 91
+   }// 92
+
+   public void test8(BooleanSupplier param1, Integer param2) {
+      // $VF: Couldn't be decompiled
+      // Bytecode:
+      // 00: getstatic pkg/TestAsserts.$assertionsDisabled Z
+      // 03: ifne 46
+      // 06: aload 1
+      // 07: invokeinterface java/util/function/BooleanSupplier.getAsBoolean ()Z 1
+      // 0c: ifeq 12
+      // 0f: goto 25
+      // 12: aload 1
+      // 13: invokeinterface java/util/function/BooleanSupplier.getAsBoolean ()Z 1
+      // 18: ifeq 25
+      // 1b: aload 2
+      // 1c: invokevirtual java/lang/Integer.intValue ()I
+      // 1f: ifne 3a
+      // 22: goto 2e
+      // 25: aload 1
+      // 26: invokeinterface java/util/function/BooleanSupplier.getAsBoolean ()Z 1
+      // 2b: ifeq 3a
+      // 2e: aload 1
+      // 2f: invokeinterface java/util/function/BooleanSupplier.getAsBoolean ()Z 1
+      // 34: ifeq 3e
+      // 37: goto 46
+      // 3a: aload 2
+      // 3b: ifnonnull 46
+      // 3e: new java/lang/AssertionError
+      // 41: dup
+      // 42: invokespecial java/lang/AssertionError.<init> ()V
+      // 45: athrow
+      // 46: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 49: ldc "ok"
+      // 4b: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 4e: return
+   }
+
+   // $VF: Could not resugar all assert statements!
+   public void test9(BooleanSupplier b, Integer a) {
+      if ($assertionsDisabled || ((!b.getAsBoolean() || !b.getAsBoolean()) && !b.getAsBoolean() ? a != null : b.getAsBoolean())) {// 100
+         System.out.println("ok");// 101
+      } else {
+         throw new AssertionError();
+      }
+   }// 102
+
+   public void test10(int i) {
+      assert ++i < 9;// 105 106
+      System.out.println(i);// 107
+   }// 108
 
    public class Inner {
       public void test4(int x) {
-         System.out.println("a");// 57
-         assert x > 10;// 58
-      }// 59
+         System.out.println("a");// 59
+         assert x > 10;// 60
+      }// 61
    }
 
    public static class InnerStatic {
       public void test3(int x) {
-         System.out.println("a");// 50
-         assert x > 10;// 51
-      }// 52
+         System.out.println("a");// 52
+         assert x > 10;// 53
+      }// 54
    }
 }
 
 class 'pkg/TestAsserts' {
    method 'foo ()I' {
-      0      4
-      1      4
-      8      5
-      9      5
-      a      5
-      b      5
-      c      5
-      11      5
-      12      5
-      13      5
-      1b      6
-      1c      6
-      1d      6
-      1e      6
-      1f      6
-      20      6
-      21      6
-      22      6
-      23      6
-      24      6
-      29      6
-      2a      6
-      2b      6
-      2d      7
-      2e      7
+      0      6
+      1      6
+      8      7
+      9      7
+      a      7
+      b      7
+      c      7
+      11      7
+      12      7
+      13      7
+      1b      8
+      1c      8
+      1d      8
+      1e      8
+      1f      8
+      20      8
+      21      8
+      22      8
+      23      8
+      24      8
+      29      8
+      2a      8
+      2b      8
+      2d      9
+      2e      9
    }
 
    method 'test1 (I)V' {
-      0      11
-      1      11
-      2      11
-      3      11
-      4      11
-      5      11
-      6      11
-      7      11
-      e      12
-      f      12
-      10      12
-      11      12
-      12      12
-      17      12
-      18      12
-      19      12
-      1b      13
-      1c      13
-      1d      13
-      1e      13
-      1f      13
-      20      13
-      21      14
-      22      14
-      23      14
-      24      14
-      25      14
-      26      14
-      27      14
-      28      14
-      29      17
-      2a      17
-      2b      17
-      2c      17
-      2d      17
-      2e      17
-      2f      17
-      30      17
-      31      18
+      0      13
+      1      13
+      2      13
+      3      13
+      4      13
+      5      13
+      6      13
+      7      13
+      e      14
+      f      14
+      10      14
+      11      14
+      12      14
+      17      14
+      18      14
+      19      14
+      1b      15
+      1c      15
+      1d      15
+      1e      15
+      1f      15
+      20      15
+      21      16
+      22      16
+      23      16
+      24      16
+      25      16
+      26      16
+      27      16
+      28      16
+      29      19
+      2a      19
+      2b      19
+      2c      19
+      2d      19
+      2e      19
+      2f      19
+      30      19
+      31      20
    }
 
    method 'test2 (I)V' {
-      0      21
-      1      21
-      2      21
-      3      21
-      4      21
-      5      21
-      6      21
-      7      21
-      8      22
-      9      22
-      a      22
-      b      22
-      c      22
-      d      22
-      e      23
-      f      23
-      10      23
-      11      23
-      12      23
-      13      23
-      14      23
-      15      23
-      1c      26
-      1d      26
-      1e      26
-      1f      26
-      20      26
-      25      26
-      26      26
-      27      26
-      29      27
-      2a      27
-      2b      27
-      2c      27
-      2d      27
-      2e      27
-      2f      27
-      30      27
-      31      28
+      0      23
+      1      23
+      2      23
+      3      23
+      4      23
+      5      23
+      6      23
+      7      23
+      8      24
+      9      24
+      a      24
+      b      24
+      c      24
+      d      24
+      e      25
+      f      25
+      10      25
+      11      25
+      12      25
+      13      25
+      14      25
+      15      25
+      1c      28
+      1d      28
+      1e      28
+      1f      28
+      20      28
+      25      28
+      26      28
+      27      28
+      29      29
+      2a      29
+      2b      29
+      2c      29
+      2d      29
+      2e      29
+      2f      29
+      30      29
+      31      30
    }
 
    method 'test5 (I)V' {
-      0      31
-      1      31
-      2      31
-      3      31
-      4      31
-      5      31
-      6      31
-      7      31
-      8      32
-      9      32
-      a      32
-      b      32
-      c      32
-      d      32
-      e      33
-      f      33
-      10      33
-      11      33
-      12      33
-      13      33
-      14      33
-      15      33
-      24      37
-      25      37
-      26      37
-      27      37
-      28      37
-      29      37
-      2a      37
-      2b      37
-      2c      38
+      0      33
+      1      33
+      2      33
+      3      33
+      4      33
+      5      33
+      6      33
+      7      33
+      8      34
+      9      34
+      a      34
+      b      34
+      c      34
+      d      34
+      e      35
+      f      35
+      10      35
+      11      35
+      12      35
+      13      35
+      14      35
+      15      35
+      24      39
+      25      39
+      26      39
+      27      39
+      28      39
+      29      39
+      2a      39
+      2b      39
+      2c      40
    }
 
    method 'test6 (I)V' {
-      0      41
-      1      41
-      2      41
-      3      41
-      4      41
-      5      41
-      6      41
-      7      41
-      8      42
-      9      42
-      a      42
-      b      42
-      c      42
-      d      42
-      14      43
-      15      43
-      16      43
-      17      43
-      18      43
-      19      43
-      1e      43
-      1f      43
-      20      43
-      22      44
-      23      44
-      24      44
-      25      44
-      26      44
-      27      44
-      28      44
-      29      44
-      2a      47
-      2b      47
-      2c      47
-      2d      47
-      2e      47
-      2f      47
-      30      47
-      31      47
-      32      48
+      0      43
+      1      43
+      2      43
+      3      43
+      4      43
+      5      43
+      6      43
+      7      43
+      8      44
+      9      44
+      a      44
+      b      44
+      c      44
+      d      44
+      14      45
+      15      45
+      16      45
+      17      45
+      18      45
+      19      45
+      1e      45
+      1f      45
+      20      45
+      22      46
+      23      46
+      24      46
+      25      46
+      26      46
+      27      46
+      28      46
+      29      46
+      2a      49
+      2b      49
+      2c      49
+      2d      49
+      2e      49
+      2f      49
+      30      49
+      31      49
+      32      50
    }
 
    method 'test7 (I)V' {
-      0      51
-      1      51
-      2      51
-      3      51
-      4      51
-      5      51
-      6      51
-      7      51
-      8      52
-      9      52
-      a      52
-      b      52
-      c      52
-      d      52
-      14      53
-      15      53
-      16      53
-      17      53
-      18      53
-      19      53
-      1e      53
-      1f      53
-      20      53
-      22      56
-      23      56
-      24      56
-      25      56
-      26      56
-      27      56
-      28      56
-      29      56
-      2a      57
+      0      53
+      1      53
+      2      53
+      3      53
+      4      53
+      5      53
+      6      53
+      7      53
+      8      54
+      9      54
+      a      54
+      b      54
+      c      54
+      d      54
+      14      55
+      15      55
+      16      55
+      17      55
+      18      55
+      19      55
+      1e      55
+      1f      55
+      20      55
+      22      58
+      23      58
+      24      58
+      25      58
+      26      58
+      27      58
+      28      58
+      29      58
+      2a      59
+   }
+
+   method 'test9 (Ljava/util/function/BooleanSupplier;Ljava/lang/Integer;)V' {
+      0      98
+      1      98
+      2      98
+      3      98
+      4      98
+      5      98
+      6      98
+      7      98
+      8      98
+      9      98
+      a      98
+      b      98
+      c      98
+      d      98
+      e      98
+      f      98
+      10      98
+      11      98
+      12      98
+      13      98
+      14      98
+      15      98
+      16      98
+      17      98
+      18      98
+      19      98
+      1a      98
+      1b      98
+      1c      98
+      1d      98
+      1e      98
+      1f      98
+      20      98
+      21      98
+      22      98
+      23      98
+      24      98
+      25      98
+      26      98
+      27      98
+      28      98
+      29      98
+      2d      98
+      2e      98
+      2f      98
+      30      98
+      38      101
+      39      99
+      3a      99
+      3b      99
+      3c      99
+      3d      99
+      3e      99
+      3f      99
+      40      99
+      41      103
+   }
+
+   method 'test10 (I)V' {
+      0      106
+      1      106
+      2      106
+      a      106
+      b      106
+      c      106
+      d      106
+      e      106
+      13      106
+      14      106
+      15      106
+      17      107
+      18      107
+      19      107
+      1a      107
+      1b      107
+      1c      107
+      1d      107
+      1e      108
    }
 }
 
 class 'pkg/TestAsserts$Inner' {
    method 'test4 (I)V' {
-      0      61
-      1      61
-      2      61
-      3      61
-      4      61
-      5      61
-      6      61
-      7      61
-      e      62
-      f      62
-      10      62
-      11      62
-      12      62
-      13      62
-      18      62
-      19      62
-      1a      62
-      1c      63
+      0      112
+      1      112
+      2      112
+      3      112
+      4      112
+      5      112
+      6      112
+      7      112
+      e      113
+      f      113
+      10      113
+      11      113
+      12      113
+      13      113
+      18      113
+      19      113
+      1a      113
+      1c      114
    }
 }
 
 class 'pkg/TestAsserts$InnerStatic' {
    method 'test3 (I)V' {
-      0      68
-      1      68
-      2      68
-      3      68
-      4      68
-      5      68
-      6      68
-      7      68
-      e      69
-      f      69
-      10      69
-      11      69
-      12      69
-      13      69
-      18      69
-      19      69
-      1a      69
-      1c      70
+      0      119
+      1      119
+      2      119
+      3      119
+      4      119
+      5      119
+      6      119
+      7      119
+      e      120
+      f      120
+      10      120
+      11      120
+      12      120
+      13      120
+      18      120
+      19      120
+      1a      120
+      1c      121
    }
 }
 
 Lines mapping:
-21 <-> 5
-22 <-> 6
 23 <-> 7
 24 <-> 8
-28 <-> 12
-29 <-> 13
+25 <-> 9
+26 <-> 10
 30 <-> 14
 31 <-> 15
-34 <-> 18
-35 <-> 19
-38 <-> 22
-39 <-> 23
+32 <-> 16
+33 <-> 17
+36 <-> 20
+37 <-> 21
 40 <-> 24
-42 <-> 27
-45 <-> 28
-46 <-> 29
-50 <-> 69
-51 <-> 70
-52 <-> 71
-57 <-> 62
-58 <-> 63
-59 <-> 64
-63 <-> 32
-64 <-> 33
+41 <-> 25
+42 <-> 26
+44 <-> 29
+47 <-> 30
+48 <-> 31
+52 <-> 120
+53 <-> 121
+54 <-> 122
+59 <-> 113
+60 <-> 114
+61 <-> 115
 65 <-> 34
-70 <-> 38
-71 <-> 39
-74 <-> 42
-75 <-> 43
+66 <-> 35
+67 <-> 36
+72 <-> 40
+73 <-> 41
 76 <-> 44
 77 <-> 45
-80 <-> 48
-81 <-> 49
-84 <-> 52
-85 <-> 53
+78 <-> 46
+79 <-> 47
+82 <-> 50
+83 <-> 51
 86 <-> 54
-89 <-> 57
-90 <-> 58
+87 <-> 55
+88 <-> 56
+91 <-> 59
+92 <-> 60
+100 <-> 99
+101 <-> 100
+102 <-> 104
+105 <-> 107
+106 <-> 107
+107 <-> 108
+108 <-> 109
 Not mapped:
-67
+69

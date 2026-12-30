@@ -1,0 +1,86 @@
+package pkg;
+
+import java.util.Iterator;
+import java.util.Random;
+
+public class TestLoopInTry {
+   public void testDoWhile(Iterator<String> it) {
+      try {
+         while (true) {
+            System.out.println((String)it.next());// 10
+            if (it.hasNext()) {// 11
+               continue;
+            }
+         }
+      } catch (IllegalStateException e) {// 12
+         System.out.println("catch");// 13
+      }
+   }// 15
+
+   public void testWhileInEndlessLoop(Random param1) {
+      // $VF: Couldn't be decompiled
+      // Bytecode:
+      // 00: aload 1
+      // 01: invokevirtual java/util/Random.nextBoolean ()Z
+      // 04: ifeq 0a
+      // 07: goto 00
+      // 0a: goto 16
+      // 0d: astore 2
+      // 0e: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 11: ldc "catch"
+      // 13: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 16: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 19: ldc "loop"
+      // 1b: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 1e: goto 00
+      // try (0 -> 4): 5 java/lang/Exception
+   }
+}
+
+class 'pkg/TestLoopInTry' {
+   method 'testDoWhile (Ljava/util/Iterator;)V' {
+      0      9
+      1      9
+      2      9
+      3      9
+      4      9
+      5      9
+      6      9
+      7      9
+      8      9
+      9      9
+      a      9
+      b      9
+      c      9
+      d      9
+      e      9
+      f      10
+      10      10
+      11      10
+      12      10
+      13      10
+      14      10
+      15      10
+      16      10
+      17      10
+      1b      14
+      1c      15
+      1d      15
+      1e      15
+      1f      15
+      20      15
+      21      15
+      22      15
+      23      15
+      24      17
+   }
+}
+
+Lines mapping:
+10 <-> 10
+11 <-> 11
+12 <-> 15
+13 <-> 16
+15 <-> 18
+Not mapped:
+14

@@ -1,0 +1,96 @@
+package pkg;
+
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+public class TestVarargsMethodReference {
+   public void testCall() {
+      Function<Object, String> f = xva$0 -> rec$.format(xva$0);// 8
+   }// 9
+
+   public void testReassigned(TestVarargsMethodReference ref) {
+      ref = ref.self();// 12
+      Supplier<String> s = () -> ref.format();// 13
+   }// 14
+
+   public void testNullCheck(TestVarargsMethodReference ref) {
+      Supplier<String> s = () -> ref.format();// 18
+   }// 19
+
+   private TestVarargsMethodReference self() {
+      return this;// 22
+   }
+
+   private String format(Object... args) {
+      return "";// 26
+   }
+}
+
+class 'pkg/TestVarargsMethodReference' {
+   method 'testCall ()V' {
+      e      7
+      f      8
+   }
+
+   method 'lambda$testCall$0 (Lpkg/TestVarargsMethodReference;Ljava/lang/Object;)Ljava/lang/String;' {
+      0      7
+      7      7
+      9      7
+      a      7
+      b      7
+      c      7
+   }
+
+   method 'testReassigned (Lpkg/TestVarargsMethodReference;)V' {
+      0      11
+      1      11
+      2      11
+      3      11
+      4      11
+      10      12
+      11      13
+   }
+
+   method 'lambda$testReassigned$1 (Lpkg/TestVarargsMethodReference;)Ljava/lang/String;' {
+      0      12
+      5      12
+      6      12
+      7      12
+      8      12
+   }
+
+   method 'testNullCheck (Lpkg/TestVarargsMethodReference;)V' {
+      b      16
+      c      17
+   }
+
+   method 'lambda$testNullCheck$2 (Lpkg/TestVarargsMethodReference;)Ljava/lang/String;' {
+      0      16
+      5      16
+      6      16
+      7      16
+      8      16
+   }
+
+   method 'self ()Lpkg/TestVarargsMethodReference;' {
+      0      20
+      1      20
+   }
+
+   method 'format ([Ljava/lang/Object;)Ljava/lang/String;' {
+      0      24
+      1      24
+      2      24
+   }
+}
+
+Lines mapping:
+8 <-> 8
+9 <-> 9
+12 <-> 12
+13 <-> 13
+14 <-> 14
+18 <-> 17
+19 <-> 18
+22 <-> 21
+26 <-> 25

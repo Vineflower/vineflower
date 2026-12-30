@@ -1,0 +1,47 @@
+package pkg;
+
+public class TestBoxedComparison {
+   public boolean testUnboxLeft(Integer x, Integer y) {
+      return x == y;// 5
+   }
+
+   public boolean testUnboxRight(Integer x, Integer y) {
+      return x == y;// 9
+   }
+}
+
+class 'pkg/TestBoxedComparison' {
+   method 'testUnboxLeft (Ljava/lang/Integer;Ljava/lang/Integer;)Z' {
+      0      4
+      1      4
+      2      4
+      3      4
+      4      4
+      5      4
+      6      4
+      7      4
+      8      4
+      9      4
+      a      4
+      10      4
+   }
+
+   method 'testUnboxRight (Ljava/lang/Integer;Ljava/lang/Integer;)Z' {
+      0      8
+      1      8
+      2      8
+      3      8
+      4      8
+      5      8
+      6      8
+      7      8
+      8      8
+      9      8
+      a      8
+      10      8
+   }
+}
+
+Lines mapping:
+5 <-> 5
+9 <-> 9

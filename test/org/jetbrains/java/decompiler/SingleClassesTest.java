@@ -238,6 +238,7 @@ public class SingleClassesTest extends SingleClassesTestBase {
     register(JAVA_8, "TestInnerLocal");
     register(JAVA_8, "TestInnerSignature");
     register(JAVA_8, "TestParameterizedTypes");
+    // TODO: char ternary is printed as ints in testCharTernary
     register(JAVA_8, "TestStringConcat");
     register(JAVA_9, "TestJava9StringConcat");
     registerRaw(JAVA_9, "module-info");
@@ -253,6 +254,7 @@ public class SingleClassesTest extends SingleClassesTestBase {
     register(JAVA_8, "TestSyntheticAccess");
     register(KOTLIN, "TestIllegalVarName");
     register(JAVA_8, "TestIffSimplification");
+    // TODO: test8 fails to decompile, test9 is not resugared, increment is moved into the assert in test10
     register(JAVA_8, "TestAsserts");
     register(JAVA_8, "TestLocalsNames");
     register(JAVA_8, "TestAnonymousParamNames");
@@ -587,6 +589,7 @@ public class SingleClassesTest extends SingleClassesTestBase {
     register(JAVA_8, "TestLabeledBlockInConstructor");
     // TODO: test9&10- for loop not created, loop extractor needs another pass
     register(JAVA_8, "TestSwitchLoop");
+    // TODO: cases are reordered in test4, so other values fall through into the throw
     register(JAVA_8, "TestSwitchFinally");
     // TODO: look at underlying issue with finally and loops here
     // TODO: test5 variable usage in finally block is incorrect, <unknown> variable
@@ -878,7 +881,7 @@ public class SingleClassesTest extends SingleClassesTestBase {
     register(JAVA_8, "TestTryInFinally");
     // TODO: while loops with constant false condition are not allowed in java
     register(JAVA_8, "TestConstantTernaryInLoopCondition");
-    // TODO: (Object) cast on the boxed constant is dropped, so instanceof is applied to a primitive
+    // TODO: (Object) cast on the boxed constant is dropped, so instanceof is applied to a primitive; same for locals that are inlined
     register(JAVA_17, "TestInstanceofBoxedConstant");
     // TODO: Illegal but correct break added
     register(JAVA_21, "TestPatternSwitchContinue");
@@ -916,6 +919,67 @@ public class SingleClassesTest extends SingleClassesTestBase {
     register(JAVA_16, "TestPatternInstanceofInitializerBeforeLoop");
     // TODO: empty default is dropped
     register(JAVA_21, "TestPatternSwitchEmptyDefault");
+
+    // TODO: lambda with only an assert loses its braces; cast of the lambda in testLambdaInAssert is dropped
+    register(JAVA_8, "TestAssertLambda");
+    // TODO: $assertionsDisabled is left in the loop condition for constant ternaries, and when the assert ends the loop
+    register(JAVA_8, "TestAssertLoop");
+    // TODO: code after the if is only run when the outer condition is false
+    register(JAVA_8, "TestCodeAfterIfElse");
+    // TODO: throw after the try is moved into the try, where it gets caught
+    register(JAVA_8, "TestThrowAfterTry");
+    // TODO: do while in the try loses its exit; testWhileInEndlessLoop fails to decompile
+    register(JAVA_8, "TestLoopInTry");
+    // TODO: Couldn't be decompiled
+    register(JAVA_8, "TestTryLoopTwoCatches");
+    // TODO: Couldn't be decompiled
+    register(JAVA_8, "TestDoWhileBreakInWhile");
+    // TODO: break out of the loop only leaves the try, code after the loop is unreachable
+    register(JAVA_8, "TestSynchronizedLoopBreakInCatch");
+    // TODO: case with a ternary condition loses its fallthrough
+    register(JAVA_16, "TestTernaryInSwitchCase");
+    // TODO: increment is lost for the finally block; variable assigned in the finally is declared there
+    register(JAVA_8, "TestFinallyAssignments");
+    // TODO: unused value is left as an invalid statement
+    register(JAVA_11, "TestUnusedChainedAssignment");
+    // TODO: lambda uses the old name of a renamed variable
+    register(JAVA_8, "TestLambdaRenamedCapture");
+    // TODO: captured variable is declared outside of the loop, so it is not effectively final
+    register(JAVA_8, "TestCaptureInLoop");
+    // TODO: Couldn't be decompiled
+    register(JAVA_8, "TestNegativeArrayIndex");
+    // TODO: negated negative constant becomes a decrement, cast of a negative constant becomes a subtraction
+    register(JAVA_8, "TestNegativeConstants");
+    // TODO: parentheses around boxed values are dropped
+    register(JAVA_8, "TestBoxedParentheses");
+    // TODO: parentheses around the receiver are dropped
+    register(JAVA_8, "TestMethodReferenceReceiver");
+    // TODO: unboxing cast is dropped, so references are compared
+    register(JAVA_8, "TestBoxedComparison");
+    // TODO: array passed as varargs is dropped or inlined incorrectly, which can select another overload
+    register(JAVA_8, "TestVarargsArrays");
+    // TODO: receiver turned into rec$, reassigned variable is captured, null check of the receiver is lost
+    register(JAVA_8, "TestVarargsMethodReference");
+    // TODO: constructor call with a constant condition is not resugared
+    register(JAVA_8, "TestConstantAndInConstructor");
+    // TODO: initializer blocks contain a return or always throw
+    register(JAVA_8, "TestInitializerBlocks");
+    // TODO: a failing method in an anonymous class fails the entire class
+    register(JAVA_8, "TestFailedMethodInAnonymousClass");
+    // TODO: enum constant is not inlined when its argument is a constant with the same name from another enum
+    register(JAVA_8, "TestEnumArgumentFromOtherEnum");
+    // TODO: last assignment in the compact constructor becomes a local variable
+    register(JAVA_16, "TestRecordCompactConstructorAssignment");
+    // TODO: guards are not resugared
+    register(JAVA_21, "TestPatternSwitchGuard");
+    // TODO: second enum constant in a label is printed as 1
+    register(JAVA_21, "TestPatternSwitchMultipleConstants");
+    // TODO: record patterns with an unused component are not resugared
+    register(JAVA_21, "TestRecordPatterns10");
+    // TODO: record pattern with a primitive component is not resugared in a switch statement
+    register(JAVA_25, "TestRecordPatterns2J25");
+    // TODO: decompiler doesn't terminate
+//    register(JAVA_21, "TestSwitchNullEmptyMultiLabel");
   }
 
   private void registerEntireClassPath() {
@@ -1017,6 +1081,23 @@ public class SingleClassesTest extends SingleClassesTestBase {
     register(JAVA_8, "TestGenericLattice");
     // TODO: parsing failure
     register(JAVA_21, "TestTryWithResourcesJ21");
+
+    // TODO: return through 2 synchronized blocks fails to decompile, conditional break becomes unconditional, code after the try is lost
+    register(JAVA_16, "TestFinallyJumps");
+    // TODO: endless loop exits when o is null, missing return
+    register(JAVA_16, "TestTernaryLoopAfterTry");
+    // TODO: field increment is merged into the self assignment and lost; parameter gets the type of its value
+    register(JAVA_8, "TestSelfAssignment");
+    // TODO: String field gets typed as Serializable; increment of the boxed parameter is not resugared
+    register(JAVA_11, "TestStringFieldConcat");
+    // TODO: casts, boxing and type arguments that select the overload are dropped
+    register(JAVA_8, "TestOverloadCasts");
+    // TODO: type arguments are dropped or inferred incorrectly
+    register(JAVA_9, "TestGenericTypeArguments");
+    // TODO: casts to an unrelated type variable with the same name
+    register(JAVA_9, "TestTypeVariableNameClash");
+    // TODO: cast of the selector is dropped
+    register(JAVA_21, "TestPatternSwitchSelectorCast");
   }
 
   private void registerLiterals() {

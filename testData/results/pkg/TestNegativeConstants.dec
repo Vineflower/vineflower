@@ -1,0 +1,71 @@
+package pkg;
+
+public class TestNegativeConstants {
+   public void testNegatedAssignment() {
+      int v = -5;// 6
+      int x = --5;
+      System.out.println(x + v);// 7
+   }// 8
+
+   public void testBoxingCast() {
+      this.accept((Double)-42.8, (Object)null);// 11
+   }// 12
+
+   private void accept(Double a, String b) {
+   }// 15
+
+   private <T> void accept(T a, Object b) {
+   }// 18
+}
+
+class 'pkg/TestNegativeConstants' {
+   method 'testNegatedAssignment ()V' {
+      0      4
+      1      4
+      3      4
+      4      5
+      5      5
+      6      6
+      7      6
+      8      6
+      9      6
+      a      6
+      b      6
+      c      6
+      d      6
+      e      6
+      f      7
+   }
+
+   method 'testBoxingCast ()V' {
+      0      10
+      1      10
+      2      10
+      3      10
+      4      10
+      5      10
+      6      10
+      7      10
+      8      10
+      9      10
+      a      10
+      b      11
+   }
+
+   method 'accept (Ljava/lang/Double;Ljava/lang/String;)V' {
+      0      14
+   }
+
+   method 'accept (Ljava/lang/Object;Ljava/lang/Object;)V' {
+      0      17
+   }
+}
+
+Lines mapping:
+6 <-> 5
+7 <-> 7
+8 <-> 8
+11 <-> 11
+12 <-> 12
+15 <-> 15
+18 <-> 18

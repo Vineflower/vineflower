@@ -1,0 +1,61 @@
+package pkg;
+
+public class TestSynchronizedLoopBreakInCatch {
+   public void test(Runnable r, boolean b) {
+      while (true) {
+         synchronized (this) {// 6
+            label23:
+            try {
+               r.run();// 8
+            } catch (RuntimeException e) {// 9
+               if (b) {// 10
+                  break label23;
+               }
+            }
+            continue;
+         }
+
+         System.out.println("after");// 16
+         return;// 17
+      }
+   }
+}
+
+class 'pkg/TestSynchronizedLoopBreakInCatch' {
+   method 'test (Ljava/lang/Runnable;Z)V' {
+      0      5
+      3      5
+      4      8
+      5      8
+      6      8
+      7      8
+      8      8
+      9      8
+      d      9
+      f      10
+      10      10
+      11      10
+      12      10
+      27      17
+      28      17
+      29      17
+      2a      17
+      2b      17
+      2c      17
+      2d      17
+      2e      17
+      2f      18
+   }
+}
+
+Lines mapping:
+6 <-> 6
+8 <-> 9
+9 <-> 10
+10 <-> 11
+16 <-> 18
+17 <-> 19
+Not mapped:
+11
+13
+14

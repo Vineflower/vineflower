@@ -16,6 +16,8 @@
 package pkg;
 
 
+import java.util.function.BooleanSupplier;
+
 public class TestAsserts {
   public static int foo() {
     int i=1;
@@ -87,5 +89,21 @@ public class TestAsserts {
     }
 
     System.out.println("c");
+  }
+
+  public void test8(BooleanSupplier b, Integer a) {
+    assert ((b.getAsBoolean() ? false : b.getAsBoolean()) ? a == 0 : b.getAsBoolean()) ? b.getAsBoolean() : a != null;
+    System.out.println("ok");
+  }
+
+  public void test9(BooleanSupplier b, Integer a) {
+    assert (b.getAsBoolean() && b.getAsBoolean() || b.getAsBoolean()) ? b.getAsBoolean() : a != null;
+    System.out.println("ok");
+  }
+
+  public void test10(int i) {
+    i++;
+    assert i < 9;
+    System.out.println(i);
   }
 }

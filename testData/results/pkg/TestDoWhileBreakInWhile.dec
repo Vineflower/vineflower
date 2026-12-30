@@ -1,0 +1,24 @@
+package pkg;
+
+public class TestDoWhileBreakInWhile {
+   public void test(boolean param1, boolean param2, boolean param3) {
+      // $VF: Couldn't be decompiled
+      // Bytecode:
+      // 00: iload 1
+      // 01: ifeq 22
+      // 04: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 07: ldc "before"
+      // 09: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 0c: iload 2
+      // 0d: ifeq 13
+      // 10: goto 00
+      // 13: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 16: ldc "after"
+      // 18: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 1b: iload 3
+      // 1c: ifne 04
+      // 1f: goto 00
+      // 22: return
+   }
+}
+

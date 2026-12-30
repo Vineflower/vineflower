@@ -1,0 +1,129 @@
+package pkg;
+
+import java.util.function.IntSupplier;
+
+public class TestCaptureInLoop {
+   public void testLambda(IntSupplier supplier) {
+      int v;
+      do {
+         v = supplier.getAsInt();// 9
+         Runnable r = () -> System.out.println(v);// 10
+         r.run();// 11
+      } while (v != 2);// 12
+
+      int result = v;// 13
+      System.out.println(result);// 17
+   }// 18
+
+   public int testAnonymousClass(IntSupplier supplier) {
+      final int v;
+      IntSupplier s;
+      do {
+         v = supplier.getAsInt();// 22
+         s = new IntSupplier() {// 23
+            public int getAsInt() {
+               return v;// 26
+            }
+         };
+      } while (s.getAsInt() < 3);// 29
+
+      return v;// 32
+   }
+}
+
+class 'pkg/TestCaptureInLoop' {
+   method 'testLambda (Ljava/util/function/IntSupplier;)V' {
+      0      8
+      1      8
+      2      8
+      3      8
+      4      8
+      5      8
+      6      8
+      d      9
+      e      9
+      f      10
+      10      10
+      11      10
+      12      10
+      13      10
+      14      10
+      15      10
+      16      11
+      17      11
+      18      11
+      19      11
+      1a      11
+      1b      13
+      1c      13
+      23      14
+      24      14
+      25      14
+      26      14
+      27      14
+      28      14
+      29      14
+      2a      15
+   }
+
+   method 'lambda$testLambda$0 (I)V' {
+      0      9
+      1      9
+      2      9
+      3      9
+      4      9
+      5      9
+      6      9
+      7      9
+   }
+
+   method 'testAnonymousClass (Ljava/util/function/IntSupplier;)I' {
+      0      21
+      1      21
+      2      21
+      3      21
+      4      21
+      5      21
+      6      21
+      10      22
+      11      27
+      12      27
+      13      27
+      14      27
+      15      27
+      16      27
+      17      27
+      18      27
+      19      27
+      1a      27
+      1e      29
+      1f      29
+   }
+}
+
+class 'pkg/TestCaptureInLoop$1' {
+   method 'getAsInt ()I' {
+      1      24
+      2      24
+      3      24
+      4      24
+   }
+}
+
+Lines mapping:
+9 <-> 9
+10 <-> 10
+11 <-> 11
+12 <-> 12
+13 <-> 14
+17 <-> 15
+18 <-> 16
+22 <-> 22
+23 <-> 23
+26 <-> 25
+29 <-> 28
+32 <-> 30
+Not mapped:
+14
+16
+30

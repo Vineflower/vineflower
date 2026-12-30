@@ -1,0 +1,22 @@
+package pkg;
+
+public class TestTryLoopTwoCatches {
+   public void test() {
+      // $VF: Couldn't be decompiled
+      // Bytecode:
+      // 00: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 03: ldc "before"
+      // 05: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 08: getstatic java/lang/System.out Ljava/io/PrintStream;
+      // 0b: ldc "try"
+      // 0d: invokevirtual java/io/PrintStream.println (Ljava/lang/String;)V
+      // 10: return
+      // 11: astore 1
+      // 12: goto 08
+      // 15: astore 1
+      // 16: goto 08
+      // try (3 -> 6): 7 java/lang/IllegalStateException
+      // try (3 -> 6): 9 java/lang/RuntimeException
+   }
+}
+

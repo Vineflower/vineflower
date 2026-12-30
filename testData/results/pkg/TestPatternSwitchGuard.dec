@@ -1,0 +1,169 @@
+package pkg;
+
+import java.lang.runtime.SwitchBootstraps;
+
+public class TestPatternSwitchGuard {
+   public void testStatement(Object o) {
+      Object var2 = o;// 5
+      byte var3 = 0;
+
+      while (true) {
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",Float>(var2, var3)) {
+            case 0:
+               Float f = (Float)var2;// 6
+               if (!(f > 0.0F)) {
+                  var3 = 1;
+                  break;
+               } else {
+                  System.out.println(f);
+                  return;// 10
+               }
+            default:
+               return;
+         }
+      }
+   }
+
+   public void testAlwaysFalse(Object o, boolean b) {
+      Object var3 = o;// 13
+      byte var4 = 0;
+
+      while (true) {
+         switch (SwitchBootstraps.typeSwitch<"typeSwitch",Float>(var3, var4)) {
+            case 0:
+               Float f = (Float)var3;// 14
+               if (b) {
+               }
+
+               var4 = 1;
+               break;
+            default:
+               return;// 17
+         }
+      }
+   }
+}
+
+class 'pkg/TestPatternSwitchGuard' {
+   method 'testStatement (Ljava/lang/Object;)V' {
+      0      6
+      6      6
+      7      7
+      8      7
+      9      10
+      a      10
+      b      10
+      c      10
+      d      10
+      e      10
+      f      10
+      10      10
+      11      10
+      12      10
+      13      10
+      14      10
+      15      10
+      16      10
+      17      10
+      18      10
+      19      10
+      1a      10
+      1b      10
+      1c      10
+      1d      10
+      1e      10
+      1f      10
+      20      10
+      21      10
+      22      10
+      23      10
+      24      12
+      25      12
+      26      12
+      27      12
+      28      12
+      29      12
+      2a      13
+      2b      13
+      2c      13
+      2d      13
+      2e      13
+      2f      13
+      30      13
+      31      13
+      32      13
+      33      13
+      34      14
+      35      14
+      36      15
+      39      17
+      3a      17
+      3b      17
+      3c      17
+      3d      17
+      3e      17
+      3f      17
+      40      17
+      47      18
+   }
+
+   method 'testAlwaysFalse (Ljava/lang/Object;Z)V' {
+      0      27
+      6      27
+      7      28
+      8      28
+      9      28
+      a      31
+      b      31
+      c      31
+      d      31
+      e      31
+      f      31
+      10      31
+      11      31
+      12      31
+      13      31
+      14      31
+      15      31
+      16      31
+      17      31
+      18      31
+      19      31
+      1a      31
+      1b      31
+      1c      31
+      1d      31
+      1e      31
+      1f      31
+      20      31
+      21      31
+      22      31
+      23      31
+      24      33
+      25      33
+      26      33
+      27      33
+      28      33
+      29      33
+      2a      34
+      2b      34
+      2c      34
+      2d      34
+      2e      37
+      2f      37
+      30      37
+      31      38
+      37      40
+   }
+}
+
+Lines mapping:
+5 <-> 7
+6 <-> 13
+10 <-> 19
+13 <-> 28
+14 <-> 34
+17 <-> 41
+Not mapped:
+8
+15

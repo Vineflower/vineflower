@@ -1,0 +1,207 @@
+package pkg;
+
+import java.util.List;
+
+public class TestOverloadCasts {
+   public void testBoxedOrLong() {
+      this.boxedOrLong(0);// 7
+   }// 8
+
+   public void testIntegerOrNumber() {
+      this.integerOrNumber((int)5);// 11
+   }// 12
+
+   public void testListRemove(List<Integer> list, boolean b) {
+      list.remove(b ? 1 : list.get(0));// 15
+   }// 16
+
+   public void testWidening(int i) {
+      System.out.println((byte)i);// 19
+   }// 20
+
+   public void testUnboxedTernary(boolean b) {
+      System.out.println(b ? id('x') : 'a');// 23
+   }// 24
+
+   public void testTypeArgument() {
+      this.arrayOrObject(id(null));// 27
+   }// 28
+
+   private void boxedOrLong(long a) {
+   }// 31
+
+   private void boxedOrLong(Integer a) {
+   }// 34
+
+   private void integerOrNumber(Integer a) {
+   }// 37
+
+   private void integerOrNumber(Number a) {
+   }// 40
+
+   private void arrayOrObject(char[] a) {
+   }// 43
+
+   private void arrayOrObject(Object a) {
+   }// 46
+
+   private static <T> T id(T t) {
+      return t;// 49
+   }
+}
+
+class 'pkg/TestOverloadCasts' {
+   method 'testBoxedOrLong ()V' {
+      0      6
+      1      6
+      2      6
+      3      6
+      4      6
+      5      6
+      6      6
+      7      6
+      8      7
+   }
+
+   method 'testIntegerOrNumber ()V' {
+      0      10
+      1      10
+      2      10
+      3      10
+      4      10
+      5      10
+      6      10
+      7      10
+      8      11
+   }
+
+   method 'testListRemove (Ljava/util/List;Z)V' {
+      0      14
+      1      14
+      2      14
+      3      14
+      4      14
+      5      14
+      6      14
+      7      14
+      8      14
+      c      14
+      d      14
+      e      14
+      f      14
+      10      14
+      11      14
+      12      14
+      13      14
+      14      14
+      15      14
+      16      14
+      17      14
+      18      14
+      19      14
+      1a      14
+      1c      15
+   }
+
+   method 'testWidening (I)V' {
+      0      18
+      1      18
+      2      18
+      3      18
+      4      18
+      5      18
+      6      18
+      7      18
+      8      18
+      9      19
+   }
+
+   method 'testUnboxedTernary (Z)V' {
+      0      22
+      1      22
+      2      22
+      3      22
+      4      22
+      5      22
+      6      22
+      7      22
+      8      22
+      9      22
+      a      22
+      b      22
+      c      22
+      d      22
+      e      22
+      12      22
+      13      22
+      14      22
+      18      22
+      19      22
+      1a      22
+      1b      22
+      1c      22
+      1d      23
+   }
+
+   method 'testTypeArgument ()V' {
+      0      26
+      1      26
+      2      26
+      3      26
+      4      26
+      5      26
+      6      26
+      7      26
+      8      27
+   }
+
+   method 'boxedOrLong (J)V' {
+      0      30
+   }
+
+   method 'boxedOrLong (Ljava/lang/Integer;)V' {
+      0      33
+   }
+
+   method 'integerOrNumber (Ljava/lang/Integer;)V' {
+      0      36
+   }
+
+   method 'integerOrNumber (Ljava/lang/Number;)V' {
+      0      39
+   }
+
+   method 'arrayOrObject ([C)V' {
+      0      42
+   }
+
+   method 'arrayOrObject (Ljava/lang/Object;)V' {
+      0      45
+   }
+
+   method 'id (Ljava/lang/Object;)Ljava/lang/Object;' {
+      0      48
+      1      48
+   }
+}
+
+Lines mapping:
+7 <-> 7
+8 <-> 8
+11 <-> 11
+12 <-> 12
+15 <-> 15
+16 <-> 16
+19 <-> 19
+20 <-> 20
+23 <-> 23
+24 <-> 24
+27 <-> 27
+28 <-> 28
+31 <-> 31
+34 <-> 34
+37 <-> 37
+40 <-> 40
+43 <-> 43
+46 <-> 46
+49 <-> 49

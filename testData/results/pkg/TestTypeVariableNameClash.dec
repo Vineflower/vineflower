@@ -1,0 +1,99 @@
+package pkg;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+
+public class TestTypeVariableNameClash {
+   public <T> void testMethod(T t, Predicate<String> p) {
+      List<String> l = new ArrayList<>(List.of("x"));// 9
+      l.add(p.test((T)((String)l.get(0))) ? "a" : "b");// 10
+   }// 11
+
+   static class Pair<T> {
+      Pair(T a, T b) {
+      }// 15
+
+      static void testStatic() {
+         new TestTypeVariableNameClash.Pair<>((T)(new TestTypeVariableNameClash.Pair<Integer>(1, 2)), (T)(new TestTypeVariableNameClash.Pair<Integer>(3, 4)));// 18
+         throw new IllegalStateException();// 19
+      }
+   }
+}
+
+class 'pkg/TestTypeVariableNameClash' {
+   method 'testMethod (Ljava/lang/Object;Ljava/util/function/Predicate;)V' {
+      4      8
+      5      8
+      6      8
+      7      8
+      8      8
+      c      8
+      d      9
+      e      9
+      f      9
+      10      9
+      11      9
+      12      9
+      13      9
+      14      9
+      15      9
+      16      9
+      17      9
+      18      9
+      19      9
+      1a      9
+      1b      9
+      1c      9
+      1d      9
+      1e      9
+      1f      9
+      20      9
+      21      9
+      22      9
+      26      9
+      27      9
+      28      9
+      29      9
+      2a      9
+      2b      9
+      2c      9
+      2e      10
+   }
+}
+
+class 'pkg/TestTypeVariableNameClash$Pair' {
+   method '<init> (Ljava/lang/Object;Ljava/lang/Object;)V' {
+      4      14
+   }
+
+   method 'testStatic ()V' {
+      8      17
+      9      17
+      a      17
+      b      17
+      c      17
+      d      17
+      e      17
+      f      17
+      17      17
+      18      17
+      19      17
+      1a      17
+      1b      17
+      1c      17
+      1d      17
+      1e      17
+      2d      18
+   }
+}
+
+Lines mapping:
+9 <-> 9
+10 <-> 10
+11 <-> 11
+15 <-> 15
+18 <-> 18
+19 <-> 19
+Not mapped:
+14

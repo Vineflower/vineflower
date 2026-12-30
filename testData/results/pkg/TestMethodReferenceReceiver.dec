@@ -1,0 +1,43 @@
+package pkg;
+
+import java.util.function.IntSupplier;
+
+public class TestMethodReferenceReceiver {
+   public void testConcat(String s, String t) {
+      IntSupplier l = s + t::length;// 7
+   }// 8
+
+   public void testTernary(String s, String t, boolean b) {
+      IntSupplier l = b ? s : t::length;// 11
+   }// 12
+}
+
+class 'pkg/TestMethodReferenceReceiver' {
+   method 'testConcat (Ljava/lang/String;Ljava/lang/String;)V' {
+      7      6
+      b      6
+      f      6
+      10      6
+      11      6
+      1c      6
+      1d      7
+   }
+
+   method 'testTernary (Ljava/lang/String;Ljava/lang/String;Z)V' {
+      0      10
+      1      10
+      2      10
+      3      10
+      4      10
+      8      10
+      13      10
+      14      10
+      15      11
+   }
+}
+
+Lines mapping:
+7 <-> 7
+8 <-> 8
+11 <-> 11
+12 <-> 12

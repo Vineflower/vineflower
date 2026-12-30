@@ -30,6 +30,10 @@ public class TestStringConcat {
    public void testBoolean(String str) {
       System.out.println(str + true);// 46
    }// 47
+
+   public void testCharTernary(String str, boolean b) {
+      System.out.println(str + (b ? 97 : 112));// 50
+   }// 51
 }
 
 class 'pkg/TestStringConcat' {
@@ -167,6 +171,28 @@ class 'pkg/TestStringConcat' {
       17      30
       18      31
    }
+
+   method 'testCharTernary (Ljava/lang/String;Z)V' {
+      0      34
+      1      34
+      2      34
+      a      34
+      e      34
+      f      34
+      10      34
+      11      34
+      12      34
+      13      34
+      17      34
+      18      34
+      1c      34
+      1d      34
+      1e      34
+      1f      34
+      20      34
+      21      34
+      22      35
+   }
 }
 
 Lines mapping:
@@ -184,3 +210,5 @@ Lines mapping:
 43 <-> 28
 46 <-> 31
 47 <-> 32
+50 <-> 35
+51 <-> 36
