@@ -33,4 +33,18 @@ public class TestInstanceofBoxedConstant {
   public void testAssign(long x) {
     boolean b = (Object)x instanceof Integer i;
   }
+
+  public void testLocalConst() {
+    Object o = 0;
+    if (o instanceof Float f) {
+      System.out.println(f);
+    }
+  }
+
+  public void testLocalNew() {
+    Object o = new StringBuilder();
+    if (o instanceof Integer i) {
+      System.out.println(i);
+    }
+  }
 }

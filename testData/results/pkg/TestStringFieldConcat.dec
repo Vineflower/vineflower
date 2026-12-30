@@ -1,0 +1,94 @@
+package pkg;
+
+import java.io.PrintStream;
+import java.io.Serializable;
+
+public class TestStringFieldConcat {
+   static String staticField;
+   String field;
+
+   public void testStaticField(Float f) {
+      PrintStream var10000 = System.out;// 8
+      Serializable var10001 = staticField;
+      Float var2 = f;
+      Float.valueOf(f + 1.0F);
+      var10000.println(var10001 + var2);
+   }// 9
+
+   public void testField(Float f) {
+      PrintStream var10000 = System.out;// 12
+      Serializable var10001 = this.field;
+      Float var2 = f;
+      Float.valueOf(f + 1.0F);
+      var10000.println(var10001 + var2);
+   }// 13
+}
+
+class 'pkg/TestStringFieldConcat' {
+   method 'testStaticField (Ljava/lang/Float;)V' {
+      0      10
+      1      10
+      2      10
+      3      11
+      4      11
+      5      11
+      6      12
+      7      12
+      8      13
+      9      13
+      a      13
+      b      13
+      c      13
+      d      13
+      e      13
+      f      13
+      10      13
+      14      14
+      15      14
+      16      14
+      17      14
+      18      14
+      19      14
+      1a      14
+      1b      14
+      1c      14
+      1d      15
+   }
+
+   method 'testField (Ljava/lang/Float;)V' {
+      0      18
+      1      18
+      2      18
+      3      19
+      4      19
+      5      19
+      6      19
+      7      20
+      8      20
+      9      21
+      a      21
+      b      21
+      c      21
+      d      21
+      e      21
+      f      21
+      10      21
+      11      21
+      15      22
+      16      22
+      17      22
+      18      22
+      19      22
+      1a      22
+      1b      22
+      1c      22
+      1d      22
+      1e      23
+   }
+}
+
+Lines mapping:
+8 <-> 11
+9 <-> 16
+12 <-> 19
+13 <-> 24

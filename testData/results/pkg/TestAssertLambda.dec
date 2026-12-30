@@ -1,0 +1,105 @@
+package pkg;
+
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+public class TestAssertLambda {
+   void testAssertInLambda() {
+      Runnable r = () -> assert false;// 10
+      Supplier<String> p = () -> {
+         assert false;
+         return "Hi";// 11
+      };
+      Consumer<String> c1 = s -> assert false : s;// 12
+      Consumer<String> c2 = s -> assert s != null;// 13
+      Function<String, Integer> f = s -> {
+         assert false;
+         return s.length();// 14
+      };
+   }// 15
+
+   void testLambdaInAssert() {
+      assert (() -> false).getAsBoolean();// 18
+   }// 19
+}
+
+class 'pkg/TestAssertLambda' {
+   method 'testAssertInLambda ()V' {
+      5      8
+      b      9
+      11      13
+      17      14
+      18      14
+      1e      15
+      1f      15
+      20      19
+   }
+
+   method 'lambda$testAssertInLambda$0 ()V' {
+      e      8
+   }
+
+   method 'lambda$testAssertInLambda$1 ()Ljava/lang/String;' {
+      e      11
+      f      11
+      10      11
+   }
+
+   method 'lambda$testAssertInLambda$2 (Ljava/lang/String;)V' {
+      a      13
+      f      13
+   }
+
+   method 'lambda$testAssertInLambda$3 (Ljava/lang/String;)V' {
+      6      14
+      7      14
+      8      14
+      9      14
+      e      14
+      f      14
+      10      14
+      12      14
+   }
+
+   method 'lambda$testAssertInLambda$4 (Ljava/lang/String;)Ljava/lang/Integer;' {
+      e      17
+      f      17
+      10      17
+      11      17
+      12      17
+      13      17
+      14      17
+      15      17
+   }
+
+   method 'lambda$testLambdaInAssert$5 ()Z' {
+      0      22
+      1      22
+   }
+
+   method 'testLambdaInAssert ()V' {
+      b      22
+      c      22
+      d      22
+      e      22
+      f      22
+      10      22
+      11      22
+      12      22
+      17      22
+      18      22
+      19      22
+      1b      23
+   }
+}
+
+Lines mapping:
+10 <-> 9
+11 <-> 12
+12 <-> 14
+13 <-> 15
+14 <-> 18
+15 <-> 20
+18 <-> 23
+19 <-> 24

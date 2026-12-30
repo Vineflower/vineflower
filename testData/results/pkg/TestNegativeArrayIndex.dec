@@ -1,0 +1,17 @@
+package pkg;
+
+public class TestNegativeArrayIndex {
+   public void test() {
+      // $VF: Couldn't be decompiled
+      // Bytecode:
+      // 0: bipush 2
+      // 1: newarray 6
+      // 3: astore 1
+      // 4: aload 1
+      // 5: bipush -7
+      // 7: ldc 9.0
+      // 9: fastore
+      // a: return
+   }
+}
+

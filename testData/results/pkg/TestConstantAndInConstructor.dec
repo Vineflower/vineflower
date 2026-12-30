@@ -1,0 +1,49 @@
+package pkg;
+
+import java.io.PrintStream;
+
+public class TestConstantAndInConstructor {
+   public TestConstantAndInConstructor(boolean b) {
+   }// 5
+
+   public static void test(boolean x) {
+      PrintStream var10000 = System.out;// 8
+      TestConstantAndInConstructor var10001 = new TestConstantAndInConstructor;
+      if (x) {
+      }
+
+      var10001./* $VF: Unable to resugar constructor */<init>(false);
+      var10000.println(var10001);
+   }// 9
+}
+
+class 'pkg/TestConstantAndInConstructor' {
+   method '<init> (Z)V' {
+      4      6
+   }
+
+   method 'test (Z)V' {
+      0      9
+      1      9
+      2      9
+      7      11
+      8      11
+      9      11
+      a      11
+      b      14
+      c      14
+      d      14
+      e      14
+      f      15
+      10      15
+      11      15
+      12      16
+   }
+}
+
+Lines mapping:
+5 <-> 7
+8 <-> 10
+9 <-> 17
+Not mapped:
+4

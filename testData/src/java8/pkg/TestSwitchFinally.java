@@ -80,4 +80,16 @@ public class TestSwitchFinally {
     System.out.println("c");
     return 0;
   }
+
+  public void test4(int i) {
+    try {
+      System.out.println(1);
+    } finally {
+      switch (i) {
+        case 1:
+          throw new IndexOutOfBoundsException();
+        case 0:
+      }
+    }
+  }
 }

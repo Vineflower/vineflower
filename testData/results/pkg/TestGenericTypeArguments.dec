@@ -1,0 +1,215 @@
+package pkg;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class TestGenericTypeArguments {
+   public void testForEachNewList() {
+      for (Integer i : new ArrayList()) {// 9
+         System.out.println(i);// 10
+      }
+   }// 12
+
+   public void testForEachListOf() {
+      for (List<Number> l : List.of(List.of(1))) {// 15
+         System.out.println(l);// 16
+      }
+   }// 18
+
+   public void testNewListInVarargs() {
+      List<List<Integer>> l = new ArrayList<>(Arrays.asList(new ArrayList()));// 21
+      System.out.println(l);// 22
+   }// 23
+
+   public void testMixedNumbers() {
+      List var1 = List.of(List.<Float>of(1.5F, 2.0), new ArrayList<>());// 28
+   }// 30
+
+   public <T> void testTypeVariableFirst(T t) {
+      List<Object> l = new ArrayList<>(List.of(t, (T)0.0));// 33
+      System.out.println(l);// 34
+   }// 35
+
+   public void testNestedShort() {
+      Number n = id((Short)id(0));// 38
+      System.out.println(n);// 39
+   }// 40
+
+   private static <T> T id(T t) {
+      return t;// 43
+   }
+}
+
+class 'pkg/TestGenericTypeArguments' {
+   method 'testForEachNewList ()V' {
+      14      8
+      15      8
+      16      8
+      17      8
+      18      8
+      19      8
+      1a      8
+      1b      8
+      1c      8
+      1d      8
+      1e      9
+      1f      9
+      20      9
+      21      9
+      22      9
+      23      9
+      24      9
+      28      11
+   }
+
+   method 'testForEachListOf ()V' {
+      0      14
+      1      14
+      2      14
+      3      14
+      4      14
+      5      14
+      6      14
+      7      14
+      8      14
+      9      14
+      a      14
+      b      14
+      c      14
+      d      14
+      e      14
+      f      14
+      19      14
+      1a      14
+      1b      14
+      1c      14
+      1d      14
+      1e      14
+      1f      14
+      20      14
+      21      14
+      22      14
+      23      15
+      24      15
+      25      15
+      26      15
+      27      15
+      28      15
+      29      15
+      2d      17
+   }
+
+   method 'testNewListInVarargs ()V' {
+      12      20
+      13      20
+      14      20
+      18      20
+      19      21
+      1a      21
+      1b      21
+      1c      21
+      1d      21
+      1e      21
+      1f      21
+      20      22
+   }
+
+   method 'testMixedNumbers ()V' {
+      0      25
+      1      25
+      2      25
+      3      25
+      4      25
+      5      25
+      6      25
+      7      25
+      8      25
+      9      25
+      a      25
+      b      25
+      c      25
+      d      25
+      15      25
+      16      25
+      17      25
+      18      25
+      19      26
+   }
+
+   method 'testTypeVariableFirst (Ljava/lang/Object;)V' {
+      4      29
+      5      29
+      6      29
+      7      29
+      8      29
+      9      29
+      a      29
+      b      29
+      f      29
+      10      30
+      11      30
+      12      30
+      13      30
+      14      30
+      15      30
+      16      30
+      17      31
+   }
+
+   method 'testNestedShort ()V' {
+      0      34
+      1      34
+      2      34
+      3      34
+      4      34
+      5      34
+      6      34
+      7      34
+      8      34
+      9      34
+      a      34
+      b      34
+      c      34
+      d      34
+      e      34
+      f      34
+      10      34
+      11      35
+      12      35
+      13      35
+      14      35
+      15      35
+      16      35
+      17      35
+      18      36
+   }
+
+   method 'id (Ljava/lang/Object;)Ljava/lang/Object;' {
+      0      39
+      1      39
+   }
+}
+
+Lines mapping:
+9 <-> 9
+10 <-> 10
+12 <-> 12
+15 <-> 15
+16 <-> 16
+18 <-> 18
+21 <-> 21
+22 <-> 22
+23 <-> 23
+28 <-> 26
+30 <-> 27
+33 <-> 30
+34 <-> 31
+35 <-> 32
+38 <-> 35
+39 <-> 36
+40 <-> 37
+43 <-> 40
+Not mapped:
+11
+17

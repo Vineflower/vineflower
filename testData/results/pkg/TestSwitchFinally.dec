@@ -68,6 +68,19 @@ public class TestSwitchFinally {
       System.out.println("d");// 76
       return 1;// 77
    }
+
+   public void test4(int i) {
+      try {
+         System.out.println(1);// 86
+      } finally {
+         switch (i) {// 88
+            case 0:
+            default:
+            case 1:
+               throw new IndexOutOfBoundsException();// 90
+         }
+      }
+   }// 94
 }
 
 class 'pkg/TestSwitchFinally' {
@@ -342,6 +355,46 @@ class 'pkg/TestSwitchFinally' {
       b2      59
       b3      59
    }
+
+   method 'test4 (I)V' {
+      0      73
+      1      73
+      2      73
+      3      73
+      4      73
+      5      73
+      6      73
+      30      75
+      31      75
+      32      75
+      33      75
+      34      75
+      35      75
+      36      75
+      37      75
+      38      75
+      39      75
+      3a      75
+      3b      75
+      3c      75
+      3d      75
+      3e      75
+      3f      75
+      40      75
+      41      75
+      42      75
+      43      75
+      44      75
+      45      75
+      46      75
+      47      75
+      48      75
+      49      75
+      4a      75
+      4b      75
+      53      79
+      56      82
+   }
 }
 
 Lines mapping:
@@ -377,9 +430,14 @@ Lines mapping:
 77 <-> 69
 80 <-> 59
 81 <-> 60
+86 <-> 74
+88 <-> 76
+90 <-> 80
+94 <-> 83
 Not mapped:
 17
 36
 51
 67
 74
+93

@@ -1,0 +1,144 @@
+package pkg;
+
+import java.util.function.LongSupplier;
+
+public class TestLambdaRenamedCapture {
+   public void testScopedBlock(int k) {
+      int n = k;// 8
+      System.out.println(n);// 9
+      long nx = 42L;// 11
+      LongSupplier s = () -> n;// 12
+      System.out.println(s.getAsLong());// 13
+   }// 14
+
+   public void testForEach(int k) {
+      int[][] a = new int[k][];// 18
+      int b = a.length;
+      byte n = 0;
+      if (n < b) {
+         int[] x = a[n];
+      }
+
+      String ax = "a";// 21
+      String bx = "b";// 22
+      long nx = 42L;// 23
+      LongSupplier s = () -> n;// 24
+      System.out.println(s.getAsLong() + ax + bx);// 25
+   }// 26
+}
+
+class 'pkg/TestLambdaRenamedCapture' {
+   method 'testScopedBlock (I)V' {
+      0      6
+      1      6
+      2      7
+      3      7
+      4      7
+      5      7
+      6      7
+      7      7
+      8      7
+      9      8
+      a      8
+      b      8
+      c      8
+      13      9
+      14      9
+      15      10
+      16      10
+      17      10
+      18      10
+      19      10
+      1a      10
+      1b      10
+      1c      10
+      1d      10
+      1e      10
+      1f      10
+      20      10
+      21      10
+      22      11
+   }
+
+   method 'lambda$testScopedBlock$0 (J)J' {
+      0      9
+      1      9
+   }
+
+   method 'testForEach (I)V' {
+      0      14
+      4      14
+      5      15
+      6      15
+      7      15
+      8      16
+      9      16
+      a      16
+      b      17
+      c      17
+      d      17
+      e      17
+      f      17
+      10      17
+      11      18
+      12      18
+      13      18
+      14      18
+      15      18
+      16      18
+      1a      21
+      1b      21
+      1c      21
+      1d      22
+      1e      22
+      1f      22
+      20      23
+      21      23
+      22      23
+      23      23
+      24      23
+      2c      24
+      2d      24
+      2e      25
+      2f      25
+      30      25
+      38      25
+      39      25
+      3a      25
+      3b      25
+      3c      25
+      3d      25
+      3e      25
+      42      25
+      46      25
+      4a      25
+      4b      25
+      4c      25
+      4d      25
+      4e      25
+      4f      25
+      50      26
+   }
+
+   method 'lambda$testForEach$1 (J)J' {
+      0      24
+      1      24
+   }
+}
+
+Lines mapping:
+8 <-> 7
+9 <-> 8
+11 <-> 9
+12 <-> 10
+13 <-> 11
+14 <-> 12
+18 <-> 15
+21 <-> 22
+22 <-> 23
+23 <-> 24
+24 <-> 25
+25 <-> 26
+26 <-> 27
+Not mapped:
+19

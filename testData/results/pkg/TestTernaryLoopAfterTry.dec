@@ -1,0 +1,58 @@
+package pkg;
+
+import java.util.Scanner;
+
+public class TestTernaryLoopAfterTry {
+   public Object test(Object o, boolean b) {
+      try (Scanner scanner = new Scanner("abc")) {// 7
+         return o;// 8
+      } catch (RuntimeException var21) {// 9
+      } finally {
+         synchronized (this) {// 11
+            ;
+         }// 12
+      }
+
+      while (o != null) {// 14
+         if (b) {
+            throw new IllegalArgumentException();// 17
+         }
+         continue;
+      }
+   }
+}
+
+class 'pkg/TestTernaryLoopAfterTry' {
+   method 'test (Ljava/lang/Object;Z)Ljava/lang/Object;' {
+      4      6
+      5      6
+      9      6
+      a      7
+      26      7
+      3c      8
+      52      10
+      56      10
+      59      12
+      68      15
+      69      15
+      6a      15
+      6b      15
+      6f      16
+      70      16
+      71      16
+      72      16
+      7d      17
+   }
+}
+
+Lines mapping:
+7 <-> 7
+8 <-> 8
+9 <-> 9
+11 <-> 11
+12 <-> 13
+14 <-> 16
+17 <-> 18
+Not mapped:
+13
+15

@@ -1,0 +1,92 @@
+package pkg;
+
+public class TestThrowAfterTry {
+   public void testTryCatchFinally() {
+      try {
+         System.out.println("try");// 6
+         throw new IllegalStateException();// 13
+      } catch (RuntimeException e) {// 7
+         System.out.println("catch");// 8
+      } finally {
+         System.out.println("finally");// 11
+      }
+   }// 9
+
+   public void testBreakInTry() {
+      int i = 0;
+
+      while (true) {
+         try {
+            System.out.println("try");// 19
+            throw new IllegalStateException();// 24
+         } catch (RuntimeException var3) {// 21
+            i--;// 17
+         }
+      }
+   }
+}
+
+class 'pkg/TestThrowAfterTry' {
+   method 'testTryCatchFinally ()V' {
+      0      5
+      1      5
+      2      5
+      3      5
+      4      5
+      5      5
+      6      5
+      7      5
+      13      7
+      14      8
+      15      8
+      16      8
+      17      8
+      18      8
+      19      8
+      1a      8
+      1b      8
+      24      12
+      26      10
+      27      10
+      28      10
+      29      10
+      2a      10
+      2b      10
+      2c      10
+      2d      10
+      37      6
+   }
+
+   method 'testBreakInTry ()V' {
+      0      15
+      1      15
+      2      19
+      3      19
+      4      19
+      5      19
+      6      19
+      7      19
+      8      19
+      9      19
+      d      21
+      e      22
+      f      22
+      10      22
+      1b      20
+   }
+}
+
+Lines mapping:
+6 <-> 6
+7 <-> 8
+8 <-> 9
+9 <-> 13
+11 <-> 11
+13 <-> 7
+17 <-> 23
+19 <-> 20
+21 <-> 22
+24 <-> 21
+Not mapped:
+12
+20
