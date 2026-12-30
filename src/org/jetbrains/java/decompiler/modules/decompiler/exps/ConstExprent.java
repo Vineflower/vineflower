@@ -1,7 +1,6 @@
 // Copyright 2000-2018 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package org.jetbrains.java.decompiler.modules.decompiler.exps;
 
-import org.jetbrains.java.decompiler.code.CodeConstants;
 import org.jetbrains.java.decompiler.main.DecompilerContext;
 import org.jetbrains.java.decompiler.main.extern.IFernflowerPreferences;
 import org.jetbrains.java.decompiler.modules.decompiler.ValidationHelper;
@@ -134,6 +133,9 @@ public class ConstExprent extends Exprent {
   private final Object value;
   private final boolean boolPermitted;
   private boolean wasCondy = false;
+  private int radix = 10;
+  private boolean hasSetRadix = false;
+  private boolean constTypeForced = false;
 
   public ConstExprent(int val, boolean boolPermitted, BitSet bytecodeOffsets) {
     this(guessType(val, boolPermitted), val, boolPermitted, bytecodeOffsets);
@@ -143,9 +145,12 @@ public class ConstExprent extends Exprent {
     this(constType, value, false, bytecodeOffsets);
   }
 
-  public ConstExprent(VarType constType, Object value, BitSet bytecodeOffsets, boolean wasCondy) {
+  public ConstExprent(VarType constType, Object value, BitSet bytecodeOffsets, boolean wasCondy, int radix, boolean hasSetRadix, boolean constTypeForced) {
     this(constType, value, false, bytecodeOffsets);
     this.wasCondy = wasCondy;
+    this.radix = radix;
+    this.hasSetRadix = hasSetRadix;
+    this.constTypeForced = constTypeForced;
   }
 
   protected ConstExprent(VarType constType, Object value, boolean boolPermitted, BitSet bytecodeOffsets) {
@@ -193,7 +198,7 @@ public class ConstExprent extends Exprent {
 
   @Override
   public Exprent copy() {
-    return new ConstExprent(constType, value, bytecode, wasCondy);
+    return new ConstExprent(constType, value, bytecode, wasCondy, radix, hasSetRadix, constTypeForced);
   }
 
   @Override
@@ -262,12 +267,17 @@ public class ConstExprent extends Exprent {
             return buf.append(new FieldExprent("MIN_VALUE", "java/lang/Integer", true, null, FieldDescriptor.INTEGER_DESCRIPTOR, bytecode).toJava(0));
           }
         }
-        return buf.append(value.toString());
+
+        switch (radix) {
+          case 2 -> buf.append("0b").append(Integer.toUnsignedString(intVal, 2));
+          case 8 -> buf.append("0").append(Integer.toUnsignedString(intVal, 8));
+          case 16 -> buf.append("0x").append(Integer.toUnsignedString(intVal, 16).toUpperCase(Locale.ROOT));
+          default -> buf.append(Integer.toString(intVal));
+        }
+        return buf;
 
       case LONG:
-
         long longVal = (Long)value;
-
         if (!literal) {
           if (longVal == Long.MAX_VALUE) {
             return buf.append(new FieldExprent("MAX_VALUE", "java/lang/Long", true, null, FieldDescriptor.LONG_DESCRIPTOR, bytecode).toJava(0));
@@ -276,7 +286,14 @@ public class ConstExprent extends Exprent {
             return buf.append(new FieldExprent("MIN_VALUE", "java/lang/Long", true, null, FieldDescriptor.LONG_DESCRIPTOR, bytecode).toJava(0));
           }
         }
-        return buf.append(value.toString()).append('L');
+
+        switch (radix) {
+          case 2 -> buf.append("0b").append(Long.toUnsignedString(longVal, 2));
+          case 8 -> buf.append("0").append(Long.toUnsignedString(longVal, 8));
+          case 16 -> buf.append("0x").append(Long.toUnsignedString(longVal, 16).toUpperCase(Locale.ROOT));
+          default -> buf.append(Long.toString(longVal));
+        }
+        return buf.append('L');
 
       case FLOAT:
         float floatVal = (Float)value;
@@ -301,7 +318,12 @@ public class ConstExprent extends Exprent {
             return buf.append("-1.0F / 0.0F");
           }
         }
-        return buf.append(trimFloat(Float.toString(floatVal), floatVal)).append('F');
+
+        if (radix == 16) {
+          return buf.append(Float.toHexString(floatVal).toUpperCase(Locale.ROOT).replace('P', 'p')).append('F');
+        } else {
+          return buf.append(trimFloat(Float.toString(floatVal), floatVal)).append('F');
+        }
 
       case DOUBLE:
         double doubleVal = (Double)value;
@@ -323,7 +345,11 @@ public class ConstExprent extends Exprent {
                 return buf.append(UNINLINED_FLOATS.get(floatRepresentation).apply(bytecode));
               } else {
                 // Return the standard representation if the value is not able to be uninlined
-                return buf.append(trimFloat(Float.toString(floatRepresentation), floatRepresentation)).append("F");
+                if (radix == 16) {
+                  return buf.append(Float.toHexString(floatRepresentation).toUpperCase(Locale.ROOT).replace('P', 'p')).append('F');
+                } else {
+                  return buf.append(trimFloat(Float.toString(floatRepresentation), floatRepresentation)).append('F');
+                }
               }
             }
           }
@@ -337,7 +363,12 @@ public class ConstExprent extends Exprent {
         else if (doubleVal == Double.NEGATIVE_INFINITY) {
           return buf.append("-1.0 / 0.0");
         }
-        return buf.append(trimDouble(Double.toString(doubleVal), doubleVal));
+
+        if (radix == 16) {
+          return buf.append(Double.toHexString(doubleVal).toUpperCase(Locale.ROOT).replace('P', 'p'));
+        } else {
+          return buf.append(trimDouble(Double.toString(doubleVal), doubleVal));
+        }
 
       case NULL:
         return buf.append("null");
@@ -547,7 +578,10 @@ public class ConstExprent extends Exprent {
 
     ConstExprent cn = (ConstExprent)o;
     return InterpreterUtil.equalObjects(constType, cn.getConstType()) &&
-           InterpreterUtil.equalObjects(value, cn.getValue());
+           InterpreterUtil.equalObjects(value, cn.getValue()) &&
+           radix == cn.radix &&
+           hasSetRadix == cn.hasSetRadix &&
+           constTypeForced == cn.constTypeForced;
   }
 
   @Override
@@ -618,6 +652,11 @@ public class ConstExprent extends Exprent {
   }
 
   public void adjustConstType(VarType expectedType) {
+    if (constTypeForced) {
+      // we are already confident on the const type from some other source
+      return;
+    }
+
     // BYTECHAR and SHORTCHAR => CHAR in the CHAR context
     if ((expectedType.equals(VarType.VARTYPE_CHAR) || expectedType.equals(VarType.VARTYPE_CHARACTER)) &&
             (constType.equals(VarType.VARTYPE_BYTECHAR) || constType.equals(VarType.VARTYPE_SHORTCHAR))) {
@@ -657,6 +696,27 @@ public class ConstExprent extends Exprent {
   public ConstExprent setWasCondy(boolean wasCondy) {
     this.wasCondy = wasCondy;
     return this;
+  }
+
+  public int getRadix() {
+    return radix;
+  }
+
+  public void setRadix(int radix) {
+    this.radix = radix;
+    this.hasSetRadix = true;
+  }
+
+  public boolean hasSetRadix() {
+    return hasSetRadix;
+  }
+
+  public boolean isConstTypeForced() {
+    return constTypeForced;
+  }
+
+  public void setConstTypeForced(boolean constTypeForced) {
+    this.constTypeForced = constTypeForced;
   }
 
   @Override

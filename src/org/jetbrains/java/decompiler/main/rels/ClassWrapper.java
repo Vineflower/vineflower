@@ -13,6 +13,7 @@ import org.jetbrains.java.decompiler.main.decompiler.CancelationManager;
 import org.jetbrains.java.decompiler.main.extern.IFernflowerLogger;
 import org.jetbrains.java.decompiler.main.extern.IFernflowerPreferences;
 import org.jetbrains.java.decompiler.modules.code.MethodPropertiesProcessor;
+import org.jetbrains.java.decompiler.modules.decompiler.exps.AnnotationExprent;
 import org.jetbrains.java.decompiler.modules.decompiler.exps.Exprent;
 import org.jetbrains.java.decompiler.modules.decompiler.flow.FlattenStatementsHelper;
 import org.jetbrains.java.decompiler.modules.decompiler.stats.RootStatement;
@@ -26,8 +27,10 @@ import org.jetbrains.java.decompiler.util.DotExporter;
 import org.jetbrains.java.decompiler.util.InterpreterUtil;
 import org.jetbrains.java.decompiler.util.collections.VBStyleCollection;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeoutException;
@@ -43,6 +46,7 @@ public class ClassWrapper {
   private final VBStyleCollection<Exprent, String> dynamicFieldInitializers = new VBStyleCollection<>();
   private final VBStyleCollection<MethodWrapper, String> methods = new VBStyleCollection<>();
   private final Map<String, MethodProperties> methodProperties = new HashMap<>();
+  private final List<AnnotationExprent> additionalAnnotations = new ArrayList<>();
 
   public ClassWrapper(ClassesProcessor.ClassNode node) {
     this.classStruct = node.classStruct;
@@ -266,6 +270,10 @@ public class ClassWrapper {
 
   public VBStyleCollection<Exprent, String> getDynamicFieldInitializers() {
     return dynamicFieldInitializers;
+  }
+
+  public List<AnnotationExprent> getAdditionalAnnotations() {
+    return additionalAnnotations;
   }
 
   @Override
