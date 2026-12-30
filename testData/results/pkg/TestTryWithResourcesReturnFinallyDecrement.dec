@@ -1,0 +1,222 @@
+package pkg;
+
+import java.util.Random;
+import java.util.Scanner;
+
+public class TestTryWithResourcesReturnFinallyDecrement {
+   public void test(Random rnd) {
+      long a = 5110615906826326974L;// 8
+      long b = 0L;
+
+      try {
+         Scanner scanner = new Scanner("abc");// 9
+
+         label82: {
+            try {
+               if (!rnd.nextBoolean()) {// 10
+                  break label82;
+               }
+            } catch (Throwable var17) {
+               try {
+                  scanner.close();
+               } catch (Throwable var15) {
+                  var17.addSuppressed(var15);
+               }
+
+               throw var17;
+            }
+
+            scanner.close();
+            return;// 11
+         }
+
+         scanner.close();// 13
+      } finally {
+         b--;// 14
+      }
+
+      a = 837L;// 16
+      synchronized (this) {// 17
+         ;
+      }// 18
+
+      boolean[] arr = new boolean[2];// 19
+   }// 20
+
+   public void testNoVars(Random rnd) {
+      try {
+         Scanner scanner = new Scanner("abc");// 24
+
+         label73: {
+            try {
+               if (!rnd.nextBoolean()) {// 25
+                  break label73;
+               }
+            } catch (Throwable var13) {
+               try {
+                  scanner.close();
+               } catch (Throwable var11) {
+                  var13.addSuppressed(var11);
+               }
+
+               throw var13;
+            }
+
+            scanner.close();
+            return;// 26
+         }
+
+         scanner.close();// 28
+      } finally {
+         System.out.println("Hello");// 29
+      }
+
+      System.out.println("Hi");// 31
+      synchronized (this) {// 32
+         ;
+      }
+   }// 34
+}
+
+class 'pkg/TestTryWithResourcesReturnFinallyDecrement' {
+   method 'test (Ljava/util/Random;)V' {
+      0      7
+      1      7
+      2      7
+      3      7
+      4      8
+      5      8
+      6      8
+      b      11
+      c      11
+      10      11
+      11      11
+      12      15
+      13      15
+      14      15
+      15      15
+      16      15
+      17      15
+      18      15
+      19      28
+      1a      28
+      1b      28
+      1c      28
+      1d      28
+      24      29
+      25      32
+      26      32
+      27      32
+      28      32
+      29      32
+      2f      20
+      30      20
+      31      20
+      32      20
+      33      20
+      37      21
+      39      22
+      3a      22
+      3b      22
+      3c      22
+      3d      22
+      3e      22
+      3f      22
+      40      25
+      41      25
+      42      25
+      4e      34
+      4f      34
+      51      34
+      57      37
+      58      37
+      59      37
+      5a      37
+      5b      38
+      5f      38
+      62      40
+      6e      42
+      71      42
+      72      42
+      73      43
+   }
+
+   method 'testNoVars (Ljava/util/Random;)V' {
+      4      47
+      5      47
+      9      47
+      a      51
+      b      51
+      c      51
+      d      51
+      e      51
+      f      51
+      10      51
+      11      64
+      12      64
+      13      64
+      14      64
+      1d      65
+      1e      68
+      1f      68
+      20      68
+      21      68
+      26      56
+      27      56
+      28      56
+      29      56
+      2d      57
+      2f      58
+      30      58
+      31      58
+      32      58
+      33      58
+      34      58
+      35      61
+      36      61
+      44      70
+      45      70
+      46      70
+      47      70
+      48      70
+      49      70
+      4a      70
+      4b      70
+      4f      73
+      50      73
+      51      73
+      52      73
+      53      73
+      54      73
+      55      73
+      56      73
+      57      74
+      5a      74
+      67      77
+   }
+}
+
+Lines mapping:
+8 <-> 8
+9 <-> 12
+10 <-> 16
+11 <-> 30
+13 <-> 33
+14 <-> 35
+16 <-> 38
+17 <-> 39
+18 <-> 41
+19 <-> 43
+20 <-> 44
+24 <-> 48
+25 <-> 52
+26 <-> 66
+28 <-> 69
+29 <-> 71
+31 <-> 74
+32 <-> 75
+34 <-> 78
+Not mapped:
+15
+30
+33

@@ -1,0 +1,26 @@
+package pkg;
+
+public class TestWideTernaryPreIncrement {
+   public void test() {
+      // $VF: Couldn't be decompiled
+      // Bytecode:
+      // 00: lconst_1
+      // 01: lstore 1
+      // 02: lload 1
+      // 03: lconst_1
+      // 04: ladd
+      // 05: dup2
+      // 06: lstore 1
+      // 07: lconst_0
+      // 08: lcmp
+      // 09: iflt 10
+      // 0c: lload 1
+      // 0d: goto 11
+      // 10: lconst_0
+      // 11: bipush 0
+      // 12: lushr
+      // 13: lstore 3
+      // 14: return
+   }
+}
+

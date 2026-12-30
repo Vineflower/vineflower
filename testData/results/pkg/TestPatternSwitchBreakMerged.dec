@@ -1,0 +1,200 @@
+package pkg;
+
+public class TestPatternSwitchBreakMerged {
+   public void testStringSwitchAfter() {
+      Object o = null;// 5
+      switch (o) {// 6
+         case Float f:// 7
+            switch (o) {// 8
+               case Character c:// 9
+               case Byte b:// 11
+                  return;// 12
+               default:
+                  switch ("default") {// 15
+                     case "a":
+                  }
+            }
+         default:
+      }
+   }// 20
+
+   public void testLoopAfter() {
+      switch (new Object()) {// 23
+         case Float f:// 24
+            switch (new Object()) {// 25
+               case Byte b:// 26
+               case Long l:// 28
+                  return;// 29
+               default:
+                  float g = 126.84F;// 32
+
+                  while (true) {
+                     g /= 99.4F;
+                  }
+            }
+         default:
+      }
+   }// 36
+}
+
+class 'pkg/TestPatternSwitchBreakMerged' {
+   method 'testStringSwitchAfter ()V' {
+      0      4
+      1      4
+      2      5
+      12      5
+      13      5
+      14      5
+      15      5
+      16      5
+      17      5
+      18      5
+      19      5
+      1a      5
+      1b      5
+      1c      5
+      1d      5
+      1e      5
+      1f      5
+      20      5
+      21      5
+      22      5
+      23      5
+      28      6
+      29      6
+      2a      7
+      3e      7
+      3f      7
+      40      7
+      41      7
+      42      7
+      43      7
+      44      7
+      45      7
+      46      7
+      47      7
+      48      7
+      49      7
+      4a      7
+      4b      7
+      4c      7
+      4d      7
+      4e      7
+      4f      7
+      50      7
+      51      7
+      52      7
+      53      7
+      54      7
+      55      7
+      56      7
+      57      7
+      5d      8
+      5e      8
+      67      9
+      68      9
+      69      10
+      6a      12
+      6b      12
+      8a      13
+      8b      13
+      97      12
+      98      12
+      99      12
+      9a      12
+      9b      12
+      9c      12
+      9d      12
+      9e      12
+      9f      12
+      a0      12
+      a1      12
+      a2      12
+      a3      12
+      a4      12
+      a5      12
+      a6      12
+      a7      12
+      a8      18
+   }
+
+   method 'testLoopAfter ()V' {
+      16      21
+      17      21
+      18      21
+      19      21
+      1a      21
+      1b      21
+      1c      21
+      1d      21
+      1e      21
+      1f      21
+      20      21
+      21      21
+      22      21
+      23      21
+      24      21
+      25      21
+      26      21
+      27      21
+      2c      22
+      47      23
+      48      23
+      49      23
+      4a      23
+      4b      23
+      4c      23
+      4d      23
+      4e      23
+      4f      23
+      50      23
+      51      23
+      52      23
+      53      23
+      54      23
+      55      23
+      56      23
+      57      23
+      58      23
+      59      23
+      5a      23
+      5b      23
+      5c      23
+      5d      23
+      5e      23
+      5f      23
+      65      24
+      66      24
+      6f      25
+      70      25
+      71      26
+      72      28
+      73      28
+      74      28
+      75      28
+      78      31
+      79      31
+      7b      31
+      7c      31
+      80      36
+   }
+}
+
+Lines mapping:
+5 <-> 5
+6 <-> 6
+7 <-> 7
+8 <-> 8
+9 <-> 9
+11 <-> 10
+12 <-> 11
+15 <-> 13
+20 <-> 19
+23 <-> 22
+24 <-> 23
+25 <-> 24
+26 <-> 25
+28 <-> 26
+29 <-> 27
+32 <-> 29
+36 <-> 37
