@@ -20,9 +20,11 @@ public class SFormsFastMapDirect {
   private int size;
   private final FastSparseSetFactory<Integer> factory;
 
-  @SuppressWarnings("unchecked") private final FastSparseSet<Integer>[][] elements = new FastSparseSet[3][];
-
-  private final int[][] next = new int[3][];
+  // one pair of arrays per segment, as separate fields to avoid allocating wrapper arrays in every map
+  private FastSparseSet<Integer>[] elements0, elements1, elements2;
+  private int[] next0, next1, next2;
+  // bit i is set while nextArray(i) may be referenced by another map, it must be cloned before being written to
+  private int sharedNext;
 
   public SFormsFastMapDirect(FastSparseSetFactory<Integer> factory) {
     this(true, factory);
@@ -33,8 +35,8 @@ public class SFormsFastMapDirect {
     if (initialize) {
       for (int i = 2; i >= 0; i--) {
         @SuppressWarnings("unchecked") FastSparseSet<Integer>[] empty = FastSparseSet.EMPTY_ARRAY;
-        elements[i] = empty;
-        next[i] = InterpreterUtil.EMPTY_INT_ARRAY;
+        setElements(i, empty);
+        setNextArray(i, InterpreterUtil.EMPTY_INT_ARRAY);
       }
     }
   }
@@ -44,21 +46,26 @@ public class SFormsFastMapDirect {
     SFormsFastMapDirect map = new SFormsFastMapDirect(false, factory);
     map.size = size;
 
-    FastSparseSet[][] mapelements = map.elements;
-    int[][] mapnext = map.next;
-
     for (int i = 2; i >= 0; i--) {
-      FastSparseSet<Integer>[] arr = elements[i];
+      FastSparseSet<Integer>[] arr = elements(i);
       int length = arr.length;
+      while (length > 0 && arr[length - 1] == null) {
+        length--;
+      }
 
       if (length > 0) {
-        int[] arrnext = next[i];
+        int[] arrnext = nextArray(i);
 
         @SuppressWarnings("unchecked") FastSparseSet<Integer>[] arrnew = new FastSparseSet[length];
-        int[] arrnextnew = Arrays.copyOf(arrnext, length);
 
-        mapelements[i] = arrnew;
-        mapnext[i] = arrnextnew;
+        map.setElements(i, arrnew);
+        if (length == arrnext.length) {
+          map.setNextArray(i, arrnext);
+          sharedNext |= 1 << i;
+          map.sharedNext |= 1 << i;
+        } else {
+          map.setNextArray(i, Arrays.copyOf(arrnext, length));
+        }
 
         int pointer = 0;
         do {
@@ -71,16 +78,72 @@ public class SFormsFastMapDirect {
         }
         while (pointer != 0);
       } else {
-        mapelements[i] = FastSparseSet.EMPTY_ARRAY;
-        mapnext[i] = InterpreterUtil.EMPTY_INT_ARRAY;
+        map.setElements(i, FastSparseSet.EMPTY_ARRAY);
+        map.setNextArray(i, InterpreterUtil.EMPTY_INT_ARRAY);
       }
     }
 
     return map;
   }
 
+  private FastSparseSet<Integer>[] elements(int index) {
+    return index == 0 ? elements0 : index == 1 ? elements1 : elements2;
+  }
+
+  private void setElements(int index, FastSparseSet<Integer>[] array) {
+    if (index == 0) {
+      elements0 = array;
+    } else if (index == 1) {
+      elements1 = array;
+    } else {
+      elements2 = array;
+    }
+  }
+
+  private int[] nextArray(int index) {
+    return index == 0 ? next0 : index == 1 ? next1 : next2;
+  }
+
+  private void setNextArray(int index, int[] array) {
+    if (index == 0) {
+      next0 = array;
+    } else if (index == 1) {
+      next1 = array;
+    } else {
+      next2 = array;
+    }
+  }
+
+  private int[] writableNext(int index) {
+    if ((sharedNext & (1 << index)) != 0) {
+      setNextArray(index, nextArray(index).clone());
+      sharedNext &= ~(1 << index);
+    }
+    return nextArray(index);
+  }
+
   public int size() {
     return size;
+  }
+
+  // Compares in place, without building entry lists
+  public boolean contentEquals(SFormsFastMapDirect map) {
+    if (size != map.size) {
+      return false;
+    }
+
+    for (int i = 2; i >= 0; i--) {
+      FastSparseSet<Integer>[] own = elements(i);
+      FastSparseSet<Integer>[] other = map.elements(i);
+
+      for (int key = other.length - 1; key >= 0; key--) {
+        if (other[key] != null && (key >= own.length || own[key] == null || !own[key].equals(other[key]))) {
+          return false;
+        }
+      }
+    }
+
+    return true;
   }
 
   public boolean isEmpty() {
@@ -96,8 +159,8 @@ public class SFormsFastMapDirect {
   }
 
   public void removeAllFields() {
-    FastSparseSet<Integer>[] arr = elements[2];
-    int[] arrnext = next[2];
+    FastSparseSet<Integer>[] arr = elements(2);
+    int[] arrnext = writableNext(2);
 
     for (int i = arr.length - 1; i >= 0; i--) {
       FastSparseSet<Integer> val = arr[i];
@@ -110,8 +173,8 @@ public class SFormsFastMapDirect {
   }
 
   public void removeAllStacks() {
-    FastSparseSet<Integer>[] arr = elements[1];
-    int[] arrnext = next[1];
+    FastSparseSet<Integer>[] arr = elements(1);
+    int[] arrnext = writableNext(1);
 
     for (int i = arr.length - 1; i >= 0; i--) {
       FastSparseSet<Integer> val = arr[i];
@@ -134,7 +197,7 @@ public class SFormsFastMapDirect {
       ikey -= VarExprent.STACK_BASE;
     }
 
-    FastSparseSet<Integer>[] arr = elements[index];
+    FastSparseSet<Integer>[] arr = elements(index);
     if (ikey >= arr.length) {
       if (remove) {
         return;
@@ -146,13 +209,13 @@ public class SFormsFastMapDirect {
     FastSparseSet<Integer> oldval = arr[ikey];
     arr[ikey] = value;
 
-    int[] arrnext = next[index];
-
     if (oldval == null && value != null) {
       size++;
+      int[] arrnext = writableNext(index);
       changeNext(arrnext, ikey, arrnext[ikey], ikey);
     } else if (oldval != null && value == null) {
       size--;
+      int[] arrnext = writableNext(index);
       changeNext(arrnext, ikey, ikey, arrnext[ikey]);
     }
   }
@@ -182,7 +245,7 @@ public class SFormsFastMapDirect {
       key -= VarExprent.STACK_BASE;
     }
 
-    FastSparseSet<Integer>[] arr = elements[index];
+    FastSparseSet<Integer>[] arr = elements(index);
 
     if (key < arr.length) {
       return arr[key];
@@ -194,14 +257,14 @@ public class SFormsFastMapDirect {
   public void complement(SFormsFastMapDirect map) {
 
     for (int i = 2; i >= 0; i--) {
-      FastSparseSet<Integer>[] lstOwn = elements[i];
+      FastSparseSet<Integer>[] lstOwn = elements(i);
 
       if (lstOwn.length == 0) {
         continue;
       }
 
-      FastSparseSet<Integer>[] lstExtern = map.elements[i];
-      int[] arrnext = next[i];
+      FastSparseSet<Integer>[] lstExtern = map.elements(i);
+      int[] arrnext = nextArray(i);
 
       int pointer = 0;
       do {
@@ -218,6 +281,7 @@ public class SFormsFastMapDirect {
             if (first.isEmpty()) {
               lstOwn[pointer] = null;
               size--;
+              arrnext = writableNext(i);
               changeNext(arrnext, pointer, pointer, arrnext[pointer]);
             }
           }
@@ -232,14 +296,14 @@ public class SFormsFastMapDirect {
   public void intersection(SFormsFastMapDirect map) {
 
     for (int i = 2; i >= 0; i--) {
-      FastSparseSet<Integer>[] lstOwn = elements[i];
+      FastSparseSet<Integer>[] lstOwn = elements(i);
 
       if (lstOwn.length == 0) {
         continue;
       }
 
-      FastSparseSet<Integer>[] lstExtern = map.elements[i];
-      int[] arrnext = next[i];
+      FastSparseSet<Integer>[] lstExtern = map.elements(i);
+      int[] arrnext = nextArray(i);
 
       int pointer = 0;
       do {
@@ -258,6 +322,7 @@ public class SFormsFastMapDirect {
           if (second == null || first.isEmpty()) {
             lstOwn[pointer] = null;
             size--;
+            arrnext = writableNext(i);
             changeNext(arrnext, pointer, pointer, arrnext[pointer]);
           }
         }
@@ -271,21 +336,21 @@ public class SFormsFastMapDirect {
   public void union(SFormsFastMapDirect map) {
 
     for (int i = 2; i >= 0; i--) {
-      FastSparseSet<Integer>[] lstExtern = map.elements[i];
+      FastSparseSet<Integer>[] lstExtern = map.elements(i);
 
       if (lstExtern.length == 0) {
         continue;
       }
 
-      FastSparseSet<Integer>[] lstOwn = elements[i];
-      int[] arrnext = next[i];
-      int[] arrnextExtern = map.next[i];
+      FastSparseSet<Integer>[] lstOwn = elements(i);
+      int[] arrnext = nextArray(i);
+      int[] arrnextExtern = map.nextArray(i);
 
       int pointer = 0;
       do {
         if (pointer >= lstOwn.length) {
           lstOwn = ensureCapacity(i, lstExtern.length, true);
-          arrnext = next[i];
+          arrnext = nextArray(i);
         }
 
         FastSparseSet<Integer> second = lstExtern[pointer];
@@ -296,6 +361,7 @@ public class SFormsFastMapDirect {
           if (first == null) {
             lstOwn[pointer] = second.getCopy();
             size++;
+            arrnext = writableNext(i);
             changeNext(arrnext, pointer, arrnext[pointer], pointer);
           }
           else {
@@ -338,7 +404,7 @@ public class SFormsFastMapDirect {
 
     for (int i = 2; i >= 0; i--) {
       int ikey = 0;
-      for (final FastSparseSet<Integer> ent : elements[i]) {
+      for (final FastSparseSet<Integer> ent : elements(i)) {
         if (ent != null) {
           final int key = i == 0 ? ikey : (i == 1 ? ikey + VarExprent.STACK_BASE : -ikey);
 
@@ -370,12 +436,12 @@ public class SFormsFastMapDirect {
 
   private FastSparseSet<Integer>[] ensureCapacity(int index, int size, boolean exact) {
 
-    FastSparseSet<Integer>[] arr = elements[index];
-    int[] arrnext = next[index];
+    FastSparseSet<Integer>[] arr = elements(index);
+    int[] arrnext = nextArray(index);
 
     int minsize = size;
     if (!exact) {
-      minsize = 2 * arr.length / 3 + 1;
+      minsize = arr.length + arr.length / 2 + 1;
       if (size > minsize) {
         minsize = size;
       }
@@ -387,8 +453,9 @@ public class SFormsFastMapDirect {
     int[] arrnextnew = new int[minsize];
     System.arraycopy(arrnext, 0, arrnextnew, 0, arrnext.length);
 
-    elements[index] = arrnew;
-    next[index] = arrnextnew;
+    setElements(index, arrnew);
+    setNextArray(index, arrnextnew);
+    sharedNext &= ~(1 << index);
 
     return arrnew;
   }

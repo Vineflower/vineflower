@@ -320,7 +320,7 @@ public class ConsoleDecompiler implements /* IBytecodeProvider, */ IResultSaver,
         throw new IOException("Cannot create file " + file);
       }
 
-      FileOutputStream fileStream = new FileOutputStream(file);
+      OutputStream fileStream = new BufferedOutputStream(new FileOutputStream(file), 65536);
       ZipOutputStream zipStream = manifest != null ? new JarOutputStream(fileStream, manifest) : new ZipOutputStream(fileStream);
       mapArchiveStreams.put(file.getPath(), zipStream);
     }

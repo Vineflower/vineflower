@@ -10,8 +10,6 @@ import org.jetbrains.java.decompiler.modules.decompiler.vars.VarVersionPair;
 import org.jetbrains.java.decompiler.struct.StructMethod;
 import org.jetbrains.java.decompiler.struct.gen.CodeType;
 import org.jetbrains.java.decompiler.struct.gen.MethodDescriptor;
-import org.jetbrains.java.decompiler.util.DotExporter;
-import org.jetbrains.java.decompiler.util.InterpreterUtil;
 import org.jetbrains.java.decompiler.util.collections.FastSparseSetFactory;
 import org.jetbrains.java.decompiler.util.collections.FastSparseSetFactory.FastSparseSet;
 import org.jetbrains.java.decompiler.util.collections.SFormsFastMapDirect;
@@ -243,7 +241,7 @@ public abstract class SFormsConstructor {
     for (DirectEdge pred : node.getPredecessors(DirectEdgeType.REGULAR)) {
       SFormsFastMapDirect mapOut = this.getFilteredOutMap(node, pred.getSource(), dgraph);
       if (mapNew.isEmpty()) {
-        mapNew = mapOut.getCopy();
+        mapNew = mapOut; // already a private copy
       } else {
         mergeMaps(mapNew, mapOut);
       }
@@ -275,15 +273,11 @@ public abstract class SFormsConstructor {
 
   private SFormsFastMapDirect getFilteredOutMap(DirectNode node, DirectNode pred, DirectGraph dgraph) {
 
-    SFormsFastMapDirect mapNew = new SFormsFastMapDirect(this.factory);
-
-    if (node.id.equals(dgraph.mapNegIfBranch.get(pred.id))) {
-      if (this.outNegVarVersions.containsKey(pred.id)) {
-        mapNew = this.outNegVarVersions.get(pred.id).getCopy();
-      }
-    } else if (this.outVarVersions.containsKey(pred.id)) {
-      mapNew = this.outVarVersions.get(pred.id).getCopy();
-    }
+    SFormsFastMapDirect mapOut = node.id.equals(dgraph.mapNegIfBranch.get(pred.id))
+      ? this.outNegVarVersions.get(pred.id)
+      : this.outVarVersions.get(pred.id);
+    // the result is always a new map that the caller may modify
+    SFormsFastMapDirect mapNew = mapOut != null ? mapOut.getCopy() : new SFormsFastMapDirect(this.factory);
 
     // handle finally
     if (node.tryFinally != pred.tryFinally) {
@@ -462,17 +456,7 @@ public abstract class SFormsConstructor {
       return false;
     }
 
-    if (map1.size() != map2.size()) {
-      return false;
-    }
-
-    for (Map.Entry<Integer, FastSparseSet<Integer>> ent2 : map2.entryList()) {
-      if (!InterpreterUtil.equalObjects(map1.get(ent2.getKey()), ent2.getValue())) {
-        return false;
-      }
-    }
-
-    return true;
+    return map1.contentEquals(map2);
   }
 
   public void fieldRead(FieldExprent field, SFormsFastMapDirect varmap) {

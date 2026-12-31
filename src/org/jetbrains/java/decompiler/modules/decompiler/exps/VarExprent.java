@@ -50,6 +50,7 @@ public class VarExprent extends Exprent implements Pattern {
   private boolean definition = false;
   private final VarProcessor processor;
   private int version = 0;
+  private VarVersionPair cachedPair;
   private boolean classDef = false;
   private boolean stack = false;
   private LocalVariable lvt = null;
@@ -238,7 +239,11 @@ public class VarExprent extends Exprent implements Pattern {
   }
 
   public VarVersionPair getVarVersionPair() {
-    return new VarVersionPair(index, version);
+    VarVersionPair pair = cachedPair;
+    if (pair == null || !pair.is(index, version)) {
+      cachedPair = pair = new VarVersionPair(index, version);
+    }
+    return pair;
   }
 
   /*
@@ -278,7 +283,7 @@ public class VarExprent extends Exprent implements Pattern {
         return getVarType();
       }
 
-      MethodWrapper method = (MethodWrapper)DecompilerContext.getContextProperty(DecompilerContext.CURRENT_METHOD_WRAPPER);
+      MethodWrapper method = DecompilerContext.getContextProperty(DecompilerContext.CURRENT_METHOD_WRAPPER);
       if (method != null) {
         Integer originalIndex = null;
         if (processor != null) {
