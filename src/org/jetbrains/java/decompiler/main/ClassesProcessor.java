@@ -364,12 +364,12 @@ public class ClassesProcessor implements CodeConstants {
       StructClass classStruct = entry.getValue().classStruct;
       //Only local and anonymous classes have an enclosing method attribute in Java, but Kotlin's lambdas don't look like either
       if (classStruct.hasAttribute(StructGeneralAttribute.ATTRIBUTE_ENCLOSING_METHOD) || SwitchHelper.hasEnumArrays(classStruct)) {
-        candidates.put(entry.getKey(), getRoot(entry.getValue()));
+        candidates.put(entry.getKey(), entry.getValue().getRoot());
       }
     }
 
     for (ClassNode node : mapRootClasses.values()) {
-      ClassNode root = getRoot(node);
+      ClassNode root = node.getRoot();
       ConstantPool pool = node.classStruct.getPool();
       for (int i = 1; i < pool.getPool().size(); i++) {
         PooledConstant constant = pool.getConstant(i);
@@ -381,13 +381,6 @@ public class ClassesProcessor implements CodeConstants {
         }
       }
     }
-  }
-
-  private static ClassNode getRoot(ClassNode node) {
-    while (node.parent != null) {
-      node = node.parent;
-    }
-    return node;
   }
 
   public boolean isNeededByOtherFiles(StructClass cl) {
@@ -746,6 +739,14 @@ public class ClassesProcessor implements CodeConstants {
         }
       }
       return null;
+    }
+
+    public ClassNode getRoot() {
+      ClassNode node = this;
+      while (node.parent != null) {
+        node = node.parent;
+      }
+      return node;
     }
 
     public ClassWrapper getWrapper() {
