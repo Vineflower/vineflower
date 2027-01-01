@@ -766,25 +766,8 @@ public final class SwitchHelper {
             (index instanceof InvocationExprent && ((InvocationExprent) index).getName().equals("ordinal")) && field.isStatic();
         }
 
-        StructField stField;
-        if (classNode.getWrapper() == null) { // I have no idea why this happens, according to debug tests it doesn't even return null
-          stField = classNode.classStruct.getField(field.getName(), field.getDescriptor().descriptorString);
-        } else {
-          stField = classNode.getWrapper().getClassStruct().getField(field.getName(), field.getDescriptor().descriptorString);
-        }
-
-        if ((stField.getAccessFlags() & STATIC_FINAL_SYNTHETIC) != STATIC_FINAL_SYNTHETIC) {
-          return false;
-        }
-
-        boolean isSyntheticClass;
-        if (classNode.getWrapper() == null) {
-          isSyntheticClass = (classNode.classStruct.getAccessFlags() & CodeConstants.ACC_SYNTHETIC) == CodeConstants.ACC_SYNTHETIC;
-        } else {
-          isSyntheticClass = (classNode.getWrapper().getClassStruct().getAccessFlags() & CodeConstants.ACC_SYNTHETIC) == CodeConstants.ACC_SYNTHETIC;
-        }
-
-        if (isSyntheticClass) {
+        StructField stField = classNode.classStruct.getField(field.getName(), field.getDescriptor().descriptorString);
+        if (isEnumArray(classNode.classStruct, stField)) {
           return true; //TODO: Find a way to check the structure of the initializer?
           //Exprent init = classNode.getWrapper().getStaticFieldInitializers().getWithKey(InterpreterUtil.makeUniqueKey(field.getName(), field.getDescriptor().descriptorString));
           //Above is null because we haven't preocess the class yet?
@@ -795,6 +778,20 @@ public final class SwitchHelper {
         }
       }
     }
+    return false;
+  }
+
+  private static boolean isEnumArray(StructClass classStruct, StructField field) {
+    return classStruct.hasModifier(CodeConstants.ACC_SYNTHETIC) && field.hasModifier(STATIC_FINAL_SYNTHETIC) && "[I".equals(field.getDescriptor());
+  }
+
+  public static boolean hasEnumArrays(StructClass classStruct) {
+    for (StructField field : classStruct.getFields()) {
+      if (isEnumArray(classStruct, field)) {
+        return true;
+      }
+    }
+
     return false;
   }
 

@@ -38,7 +38,12 @@ public final class ExprUtil {
   public static List<VarVersionPair> getSyntheticParametersMask(ClassNode node, String descriptor, int parameters) {
     List<VarVersionPair> mask = null;
 
-    ClassWrapper wrapper = node.getWrapper();
+    //Local and anonymous classes may capture locals, which only their wrapper knows about
+    //Their wrappers are filled first and kept throughout the decompile, so the wrapper is trustworthy
+    //For other classes, the only argument to hide is the outer instance, which the class file already has
+    //Another thread could be mid-way through processing those classes, so their wrapper isn't relied on
+    boolean canCapture = node.type == ClassNode.Type.LOCAL || node.type == ClassNode.Type.ANONYMOUS;
+    ClassWrapper wrapper = canCapture || isInCurrentFile(node) ? node.getWrapper() : null;
     if (wrapper != null) {
       // own class
       MethodWrapper methodWrapper = wrapper.getMethodWrapper(CodeConstants.INIT_NAME, descriptor);
@@ -57,6 +62,11 @@ public final class ExprUtil {
     }
 
     return mask;
+  }
+
+  private static boolean isInCurrentFile(ClassNode node) {
+    ClassNode current = DecompilerContext.getContextProperty(DecompilerContext.CURRENT_CLASS_NODE);
+    return current != null && current.getRoot() == node.getRoot();
   }
 
   private static boolean isStatic(StructClass struct) {
