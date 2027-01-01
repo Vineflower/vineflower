@@ -30,6 +30,7 @@ import org.jetbrains.java.decompiler.struct.attr.StructGeneralAttribute;
 import org.jetbrains.java.decompiler.struct.attr.StructInnerClassesAttribute;
 import org.jetbrains.java.decompiler.struct.attr.StructLineNumberTableAttribute;
 import org.jetbrains.java.decompiler.struct.consts.ConstantPool;
+import org.jetbrains.java.decompiler.struct.consts.PooledConstant;
 import org.jetbrains.java.decompiler.struct.gen.VarType;
 import org.jetbrains.java.decompiler.util.InterpreterUtil;
 import org.jetbrains.java.decompiler.util.TextBuffer;
@@ -353,6 +354,45 @@ public class ClassesProcessor implements CodeConstants {
         }
       }
     }
+    findNeededByOtherFiles();
+  }
+
+  private void findNeededByOtherFiles() {
+    //Map of class names to their root ClassNode where the class has an enclosing method attribute or looks like a switch array holder
+    Map<String, ClassNode> candidates = new HashMap<>();
+    for (Entry<String, ClassNode> entry : mapRootClasses.entrySet()) {
+      StructClass classStruct = entry.getValue().classStruct;
+      //Only local and anonymous classes have an enclosing method attribute in Java, but Kotlin's lambdas don't look like either
+      if (classStruct.hasAttribute(StructGeneralAttribute.ATTRIBUTE_ENCLOSING_METHOD) || SwitchHelper.hasEnumArrays(classStruct)) {
+        candidates.put(entry.getKey(), getRoot(entry.getValue()));
+      }
+    }
+
+    for (ClassNode node : mapRootClasses.values()) {
+      ClassNode root = getRoot(node);
+      ConstantPool pool = node.classStruct.getPool();
+      for (int i = 1; i < pool.getPool().size(); i++) {
+        PooledConstant constant = pool.getConstant(i);
+        if (constant != null && constant.type == CodeConstants.CONSTANT_Class) {
+          ClassNode referencedRoot = candidates.get(pool.getPrimitiveConstant(i).getString());
+          if (referencedRoot != null && referencedRoot != root) {
+            referencedRoot.neededByOtherFiles = true;
+          }
+        }
+      }
+    }
+  }
+
+  private static ClassNode getRoot(ClassNode node) {
+    while (node.parent != null) {
+      node = node.parent;
+    }
+    return node;
+  }
+
+  public boolean isNeededByOtherFiles(StructClass cl) {
+    ClassNode node = mapRootClasses.get(cl.qualifiedName);
+    return node != null && node.neededByOtherFiles;
   }
 
   private static boolean isAnonymous(StructClass cl, StructClass enclosingCl) {
@@ -607,12 +647,15 @@ public class ClassesProcessor implements CodeConstants {
   }
 
   private static void destroyWrappers(ClassNode node) {
+    if (node.neededByOtherFiles) {
+      return; //Deliberately being kept for other classes to use as context
+    }
     node.wrapper = null;
     node.classStruct.releaseResources();
     node.classStruct.getMethods().forEach(m -> m.clearVariableNamer());
-
-    // Don't destroy inner node wrappers, they may still be needed to process constructor
-    // invocations etc. from other classes.
+    for (ClassNode nested : node.nested) {
+      destroyWrappers(nested);
+    }
   }
 
   public Map<String, ClassNode> getMapRootClasses() {
@@ -638,6 +681,7 @@ public class ClassesProcessor implements CodeConstants {
     public final Set<String> enclosingClasses = new HashSet<>();
     public @Nullable ClassNode parent;
     public LambdaInformation lambdaInformation;
+    private boolean neededByOtherFiles;
 
     public ClassNode(String content_class_name,
                      String content_method_name,

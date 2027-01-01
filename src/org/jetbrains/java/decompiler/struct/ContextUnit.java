@@ -9,6 +9,7 @@ import org.jetbrains.java.decompiler.main.extern.IContextSource;
 import org.jetbrains.java.decompiler.main.extern.IFernflowerLogger;
 import org.jetbrains.java.decompiler.main.extern.IFernflowerPreferences;
 import org.jetbrains.java.decompiler.main.extern.IResultSaver;
+import org.jetbrains.java.decompiler.modules.decompiler.SwitchHelper;
 import org.jetbrains.java.decompiler.util.DataInputFullStream;
 import org.jetbrains.java.decompiler.util.TextBuffer;
 
@@ -166,7 +167,6 @@ public class ContextUnit {
     }
 
     //Whooo threads!
-    List<Future<?>> futures = new ArrayList<>();
     int threads = Integer.parseInt((String) DecompilerContext.getProperty(IFernflowerPreferences.THREADS));
     if (threads <= 0) {
       threads = Runtime.getRuntime().availableProcessors();
@@ -188,56 +188,88 @@ public class ContextUnit {
       }
     }
 
-    // pre-process
+    List<ClassContext> switchClasses = new ArrayList<>();
+    List<ClassContext> shared = new ArrayList<>();
+    List<ClassContext> main = new ArrayList<>();
     for (final ClassContext classCtx : toDump) {
-      futures.add(pool.submit(() -> {
-        setContext(rootContext);
-        classCtx.ctx = DecompilerContext.getCurrentContext();
-        try {
-          decompiledData.processClass(classCtx.cl);
-        } catch (final Throwable thr) {
-          DecompilerContext.getLogger().writeMessage("Class " + classCtx.cl.qualifiedName + " couldn't be fully decompiled.", thr);
-          classCtx.onError(thr);
-        } finally {
-          DecompilerContext.setCurrentContext(null);
-        }
-      }));
+      if (rootContext.classProcessor.isNeededByOtherFiles(classCtx.cl)) {
+        (SwitchHelper.hasEnumArrays(classCtx.cl) ? switchClasses : shared).add(classCtx);
+        //Classes which are kept during the whole compile, as they might be needed as context for other classes
+        classCtx.task = CompletableFuture.runAsync(() -> process(rootContext, classCtx), pool);
+      } else {
+   	    main.add(classCtx);
+      }
     }
 
-    waitForAll(futures);
-    futures.clear();
+    //Main decompile, with classes turned straight into text
+    CompletableFuture<Void> sharedReady = CompletableFuture.allOf(allOf(shared), allOf(switchClasses));
+    for (final ClassContext classCtx : main) {
+      classCtx.task = sharedReady.thenRunAsync(() -> {
+        process(rootContext, classCtx);
+        emit(classCtx);
+      }, pool);
+    }
 
-    // emit
-    for (final ClassContext classCtx : toDump) {
+    //Turn the shared classes into text too
+    CompletableFuture<Void> mainComplete = CompletableFuture.allOf(sharedReady, allOf(main));
+    for (final ClassContext classCtx : shared) {
+      classCtx.task = mainComplete.thenRunAsync(() -> emit(classCtx), pool);
+    }
+
+    //Turn the switch array holders into text last, in case any of the shared classes need them
+    CompletableFuture<Void> sharedComplete = CompletableFuture.allOf(mainComplete, allOf(shared));
+    for (final ClassContext classCtx : switchClasses) {
+      classCtx.task = sharedComplete.thenRunAsync(() -> emit(classCtx), pool);
+    }
+
+    // write to file
+    for (final ClassContext cls : toDump) {
+      waitFor(cls.task);
+
+      if (cls.classContent != null) {
+        sink.acceptClass(cls.cl.qualifiedName, cls.entryName, cls.classContent, cls.mapping);
+      }
+
+      cls.classContent = null;
+      cls.mapping = null;
+    }
+
+    pool.shutdown();
+    THREAD_ID.set(0);
+
+    sink.close();
+  }
+
+  private void process(DecompilerContext rootContext, ClassContext classCtx) {
+    setContext(rootContext);
+    classCtx.ctx = DecompilerContext.getCurrentContext();
+    try {
+      decompiledData.processClass(classCtx.cl);
+    } catch (final Throwable thr) {
+      DecompilerContext.getLogger().writeMessage("Class " + classCtx.cl.qualifiedName + " couldn't be fully decompiled.", thr);
+      classCtx.onError(thr);
+    } finally {
+      DecompilerContext.setCurrentContext(null);
+    }
+  }
+
+  private void emit(ClassContext classCtx) {
+    DecompilerContext.setCurrentContext(classCtx.ctx);
+    try {
       if (classCtx.pendingError != null) {
         TextBuffer buf = new TextBuffer();
         ClassWriter.writeException(buf, classCtx.pendingError);
         classCtx.classContent = buf.convertToStringAndAllowDataDiscard();
-        continue;
-      }
-
-      futures.add(pool.submit(() -> {
-        DecompilerContext.setCurrentContext(classCtx.ctx);
+      } else {
         classCtx.classContent = decompiledData.getClassContent(classCtx.cl);
         if (DecompilerContext.getOption(IFernflowerPreferences.BYTECODE_SOURCE_MAPPING)) {
           classCtx.mapping = DecompilerContext.getBytecodeSourceMapper().getOriginalLinesMapping();
         }
-      }));
-    }
-
-    waitForAll(futures);
-    futures.clear();
-    pool.shutdown();
-    THREAD_ID.set(0);
-
-    // write to file
-    for (final ClassContext cls : toDump) {
-      if (cls.classContent != null) {
-        sink.acceptClass(cls.cl.qualifiedName, cls.entryName, cls.classContent, cls.mapping);
       }
+    } finally {
+      DecompilerContext.setCurrentContext(null);
+      classCtx.ctx = null;
     }
-
-    sink.close();
   }
 
   private static ForkJoinPool.ForkJoinWorkerThreadFactory namingScheme() {
@@ -264,21 +296,21 @@ public class ContextUnit {
     }
   }
 
-  private static void waitForAll(final List<Future<?>> futures) {
-    for (int i = futures.size() - 1; i >= 0; i--) {
-      Future<?> future = futures.get(i);
+  private static CompletableFuture<Void> allOf(List<ClassContext> classes) {
+    return CompletableFuture.allOf(classes.stream().map(classCtx -> classCtx.task).toArray(CompletableFuture[]::new));
+  }
 
-      try {
-        future.get();
-      } catch (ExecutionException e) {
-        if (e.getCause() instanceof CancelationManager.CanceledException) {
-          throw (CancelationManager.CanceledException) e.getCause();
-        } else {
-          throw new RuntimeException(e);
-        }
-      } catch (InterruptedException e) {
+  private static void waitFor(Future<?> future) {
+    try {
+      future.get();
+    } catch (ExecutionException e) {
+      if (e.getCause() instanceof CancelationManager.CanceledException) {
+        throw (CancelationManager.CanceledException) e.getCause();
+      } else {
         throw new RuntimeException(e);
       }
+    } catch (InterruptedException e) {
+      throw new RuntimeException(e);
     }
   }
 
@@ -305,6 +337,7 @@ public class ContextUnit {
     private final StructClass cl;
     DecompilerContext ctx;
     private final String entryName;
+    CompletableFuture<Void> task;
     String classContent;
     int /* @Nullable */[] mapping;
     private Throwable pendingError;
